@@ -284,7 +284,8 @@ first feature whose hook returns true. `Features.reduce("hookName", value,
 | `serverShotFired(server, player, x, y)` | weapons | A projectile left a gun at (x, y). `player` is nil for a shot nobody owns (a police officer on foot). |
 | `serverWallHit(server, x, y, damage, by, type)` | weapons | A round stopped at a wall (a `blocksShot`) at (x, y), carrying `damage` of damage type `type`. `by` is the shooter's id, 0 for nobody. Buildings takes the damage when the wall is one of its own. |
 | `serverBlast(server, x, y, radius, damage, by, type)` | weapons, leap, Bigfoot | Something hit the ground hard at (x, y): a missile going off (type "explosive"), a heavy leap landing ("impact"), Bigfoot's claws ("melee"). `damage` at the centre, falling to a third at `radius`. Players, cars and soft targets are already handled; buildings hurts every building it reaches. |
-| `serverKill(server, { kind, x, y, by, victim, cause })` | weapons, pedestrians, police, bosses | Something died: kind is "car", "pedestrian", "police", "soldier", "boss" or "animal", `by` the killer's id, `cause` the damage type when weapons knows it. |
+| `serverKill(server, { kind, x, y, by, victim, cause })` | weapons, pedestrians, police, bosses | Something died: kind is "car", "pedestrian", "police", "soldier", "boss" or "animal", `by` the killer's id, `cause` the damage type when weapons knows it. A simp of the open-borders horde is a "pedestrian" with `simp = true`. |
+| `serverTerminalDone(server, terminal, player)` | terminals | `player` finished working a terminal (the map's `terminals` entry). Borderline shuts down the hauler dock it runs (`terminal.dock`). |
 | `mapChanged(map, server)` | city-map | The game moved to another map mid-game (`city:switchTo`). Raised once per machine; `server` is set on the host and nil on a client. Every car already stands on the new map's spawn points. Drop or move anything you keep in world coordinates: weapons moves its respawn slots, on-foot puts walkers back in their cars, real-estate forgets the old plots. |
 | `serverKoinTaken(server, player)` | money | A koin on the ground went into `player`'s wallet (one call per koin). The quests feature counts it for the victory screen. |
 | `serverRewarded(server, player, title)` | weapons, gear, grenades | `player` unlocked something for good (a won gun, a piece of gear, the electric grenade) and has just been shown its reward card; `title` is what it is called. Anything new a player can unlock raises it too, so the victory screen lists it. |
@@ -293,8 +294,13 @@ first feature whose hook returns true. `Features.reduce("hookName", value,
 | `serverPanicArea(server, x, y, radius, by)` | abilities | Something stinks at (x, y) (a panic fart): whatever a feature owns inside `radius` should run from it. Raised every host tick while the cloud hangs, so answer with a moment of flight and let it be renewed. Bots drive every NPC car (police units too) away, pedestrians bolt, Karen and her simps and the wild man's squirrel and Bigfoot run. `by` is the caster's id. |
 | `serverFreezeArea(server, x, y, radius, seconds, by)` | abilities | A freeze landed on (x, y): whatever a feature owns inside `radius` should stand still for `seconds`. Abilities holds players and cars itself; pedestrians, police officers and Karen root their own. `by` is the caster's id. |
 | `serverDodged(server, player)` | on-foot | `player` started a dodge on the host. The damage feature puts out a player who is burning. |
+| `serverMagazineEmptied(server, player, index)` | weapons | `player` (a human, on foot) fired the last round in the magazine of gun `index` (guns.lua's list). Not for bots or infinite ammo. The tutorial's scrap yard ticks "Empty the magazine". |
+| `serverReloaded(server, player, index)` | weapons | A reload of gun `index` by `player` on foot finished and put rounds in. The tutorial's scrap yard ticks "Reload". |
 | `clientHit(client, { x, y, amount, dtype, key })` | weapons, on every machine | A player or a car on this screen was hit (`WPN_HIT` / `WPN_CARHIT`): at (x, y), for `amount` after resistances, of damage type `dtype`; `key` is the player id or `"car" .. vehicle id`. The damage feature floats a number up off it. |
+| `serverBuildingDone(server, player, plotId, what, kind, item, n)` | buildings | `player` did something at their building on plot `plotId`: `what` is "built" (it went up), "product" (they set what it makes), "collected" (took `n` of `item` out), "loaded" (put `n` of material `item` in its hopper; one call per material) or "repaired" (from the menu). `kind` is the building's kind key, `item` what it makes unless said otherwise. The tutorial's town lesson ticks its objectives from it, and takes a building it did not ask for down again with `Buildings:serverRemove(server, plotId)`. |
+| `serverBought(server, player, item, n)` / `serverSold(server, player, item, n, paid)` | shop | `player` bought `item` at the shop (`n` handed over; a hire such as `"hire-driver"` is 1), or sold it `n` of `item` for `paid` Fcks. `item` is the shop's name for it, with its tier (`"gun-pistol@rare"`). The tutorial's town lesson ticks its hires and sales from them. |
 | `serverOpenBorders(server, caster, x, y, seconds)` | abilities | Open borders was cast at (x, y): the open-borders feature lets its horde of simps in there for `seconds`. |
+| `serverSimpGone(server, { id, x, y, by })` | open-borders | A simp of the horde left because its time was up (`by` the caster's id). Not a kill: no `serverKill`, no koin, no body. The tutorial's level 4 counts it towards "Destroy the rioters" all the same. |
 | `serverRespawnPoint(spot, server, player)` → `{ x, y, angle }` or nil | weapons asks, through `Features.reduce` | Where a dead human player comes back. Start from nil; a feature that answers wins. With an answer they come back there on foot and their own car stays where it is; without one weapons puts them back at their slot in their own car. The garage answers in the city: their garage's square, or the hospital; respawn-points on a quest map where they have found a point (it rewrites the table it answered with when they pick another). |
 | `serverRespawnHeld(server, player)` / `respawnHeld(client)` | weapons asks, through `Features.any` | Keep a dead player down past their time: weapons waits while any feature answers true on the host, and keeps WASTED up (without its countdown) while any answers true on their screen. Respawn-points answers both while they pick where to come back. Hold them for a bounded time only. |
 | `serverWreckClaimed(server, car)` | weapons asks, through `Features.any` | A car was just wrecked (its driver is already out). Answer true to keep it: weapons makes it whole and leaves it to you (hide it yourself), instead of bringing it back at its owner's slot. The garage claims a person's car in the city. |
@@ -302,7 +308,7 @@ first feature whose hook returns true. `Features.reduce("hookName", value,
 | `serverStat(value, server, player, name)` / `stat(value, client, id, name)` | on-foot, abilities, armor, buildings ask, through `Features.reduce` | What a player's clothes do to `name`: "speed" and "stamina" (on-foot's pace and sprint cost), "cooldown" (abilities), "armor" (a vest's points), "ammo" (a bundle of rounds going into a bag). Start from 1; gear multiplies by each piece worn, and abilities by the `stats` of the passive ability carried (overclock: "cooldown" x0.8). `serverStatsChanged(server, player)` follows a change of clothes, for anything that keeps a number derived from them (armor rescales the vest). |
 | `serverResist(share, server, player, type)` / `resist(share, client, id, type)` | the damage feature asks, through `Features.reduce` | How much of a hit of damage type `type` gets through what a player wears. Start from 1; each feature that dresses them multiplies by (1 - what it stops): armor for the vest, gear for every piece worn (`resist` in their kinds). The damage feature caps the total at `Damage.maxResist` (80%), takes it off every hit to a body before the vest soaks up the rest, and shortens a stun, knockdown, daze or knock by the same share. The inventory's resist strip and the shop's cards show it. |
 | `serverAbsorbDamage(amount, server, victim, type)` | weapons asks, through `Features.reduce` | A body is about to take `amount` of damage type `type`; answer what is left of it. Armor takes its share off the top and returns the rest; the hit still counts for everyone listening even when nothing gets through. |
-| `serverEnemies(server, add)` | the audit asks (`tools/audit`, `docs/audit.md`) | Call `add({ id, kind, x, y, hp, radius, immune, flying, fixed })` for every enemy of yours in the world right now: `id` its own table (the same while it lives), `kind` a stable `"<feature>/<what>"`, `hp` what it can still take (a shield included; nil if one hit kills it), `immune` while nothing can hurt it (a stage it can't be hit in, buried, blinking), `flying` when it may be over walls, `fixed` when it never moves (a turret: the shield wall leaves it where it is). The audit aims every gun and ability at each kind and looks for enemies stuck in walls by it, so **every feature that answers `serverShotAt` for an enemy answers this too** (the audit flags one that doesn't). Bots in `server.players` are not listed. |
+| `serverEnemies(server, add)` | the audit asks (`tools/audit`, `docs/audit.md`) | Call `add({ id, kind, x, y, hp, radius, immune, flying, fixed })` for every enemy of yours in the world right now: `id` its own table (the same while it lives), `kind` a stable `"<feature>/<what>"`, `hp` what it can still take (a shield included; nil if one hit kills it), `immune` while nothing can hurt it (a stage it can't be hit in, buried, blinking), `flying` when it may be over walls, `fixed` when it never moves (a turret: the shield wall leaves it where it is). The audit aims every gun and ability at each kind and looks for enemies stuck in walls by it, so **every feature that answers `serverShotAt` for an enemy answers this too** (the audit flags one that doesn't). Bots in `server.players` are not listed. On the host, weapons' Show hitboxes (F3) draws a circle of `radius` round each. |
 | `wikiEnemies(add)` | the wiki (`tools/wiki`, `make wiki`, docs/wiki.md) and the audit ask | Call `add({ kind, name, where, about, ... })` once per enemy of yours for its page in `docs/wiki/enemies`, every number formatted in from your own constants (never a literal), so the page stays right when they change. Added by the feature that draws the enemy (the portrait is drawn with its draw hooks). The fields are in docs/wiki.md; police is the worked example. An enemy that drops a gun or an ability lists it in `dropsItems`, so that item's page says who drops it. **Every feature that answers `serverEnemies` answers this too** (the audit flags an enemy met with no page, and a page out of date). |
 | `serverWalkers(server, add)` | bots asks, every host tick | Call `add(x, y)` for each person of yours on foot, and cars on patrol stop for them. Pedestrians and police (officers) answer it; players out of their cars are added by bots itself. |
 | `drawNightLights(client, camera, glow)` | night, every frame on a map marked `night` | World space, additive, while the night feature draws its light map: whatever you draw here lights the dark. `glow(x, y, r, color, a)` puts a soft round light at (x, y). Quests lights its stars this way; the map's own lights (`map.lights`), cars and walkers are lit already. |
@@ -313,6 +319,9 @@ first feature whose hook returns true. `Features.reduce("hookName", value,
 | `serverEventActive(server)` | police and bots ask, through `Features.any` | Answer true while a city event is on (a boss loose in the streets). Police forgets who was wanted and sees no crimes (the units keep cruising with their lights flashing, the beat keeps walking, nobody is chased or shot); bots forgive every fight, can't be provoked and don't drive recklessly. Both are back to normal when nobody answers any more. The events feature answers it, and keeps answering for `Events.calmAfter` (5) seconds after the boss is beaten. |
 | `drawOnMinimap(client, toMap, w, h)` | minimap | Draw on the minimap: screen space, already moved to its top-left corner and clipped to it; `toMap(x, y)` turns a world point into a minimap pixel and `w, h` is its size. Only while the minimap is showing. The big map (M) calls it too, with its own `toMap` and size, so a mark shows on both. The events feature flashes it red where a boss came in and marks him while he is loose. |
 | `hidden(client, id)` / `serverHidden(server, player)` | the core, weapons, minimap, player-arrows ask / `Features.visible` asks | Is this player out of sight (the chicken ability)? Answer true and on a client they are not drawn for anyone else (body, car they drive, name, health bar, minimap dot, edge arrow); on the host `Features.visible(server, player)` (present, and nobody answers `serverHidden`) is false for them. Anything that picks a player to go after or aim at (bots, police, every boss and its helpers) asks `visible` instead of `present`; damage over an area (a blast, a slam, a scream) still asks `present`, so a hidden player caught in it is still hurt. Abilities answers both. |
+| `carBarHidden(client, vid)` | weapons asks, through `Features.any`, for every car it draws a health bar under | Should this car go without a health bar on this screen? Answer true and none is drawn. The tutorial answers it for every car on level 1's road, where the only cars are its traffic and the bars would show over the tunnel roofs. |
+| `emptyHanded(client, id)` | the core asks, through `Features.any`, for every body it draws | Does player `id` hold no gun on this screen? Answer true and their body is drawn with empty hands instead of a gun held out. Weapons answers it: your own from the gun in your hand, everyone else's from `WPN_HANDS`, which the host broadcasts when a player's hands go empty or hold a gun again (and sends a latecomer). |
+| `buildCost(cost, what, kind)` | real-estate and buildings ask, through `Features.reduce`, on both sides | What land or building work costs on this map, starting from the usual price: `what` is "plot" (an empty plot), "build" (putting up `kind`) or "repair" (mending or rebuilding one). Answer `cost` to leave it alone, less to cut it. The tutorial answers 0 on its town, where building is the lesson. Taking over someone's ruin and Handsy Men's fees are not asked. |
 | `cursorStyle(name, client)` | vision asks, through `Features.reduce` | Which of `vision/cursors.lua` to draw at the mouse, starting from the crosshair: weapons answers "scope" while a gun with a `scope` is in hand and "none" while its lens is up. |
 | `pointerTaken(client)` | weapons, abilities, vision ask | Answer true while a screen of yours owns the mouse: weapons doesn't fire, abilities don't aim (an aim in progress is dropped), vision stops edge-panning and leaves the cursor to you: call `Features.byName.vision:drawCursor(client)` at the end of your `drawHUD` and it draws an arrow there, on top of your panel. The inventory screen, the shop, the job board, the building menu (with its build and product screens) and the controls overview (F1) answer it. |
 
@@ -360,6 +369,24 @@ couple of small conventions rather than requiring each other:
 - `feature:blocksPoint(x, y)`: return true when a point is inside something
   solid: nobody walks or drives there. Every walker, brain and spawn check
   asks it.
+- `feature:floorDrift(drift, x, y)`: through `Features.reduce`, from nil:
+  return `drift` when it isn't nil, else `{ x, y }` (px/s) if the floor at
+  the point moves whoever stands on it, else nil. On-foot's step adds it
+  (sliding along walls), the same on the host and in your own prediction,
+  so a moving floor never rubber-bands. The Assembly Line's belts
+  (borderline/belts.lua) carry walkers this way, and the army the same.
+- `src/features/drawn`: where a synced body is drawn. A feature that
+  draws anything the host moves (an enemy, a boss, a pedestrian) keeps the
+  host's last word on it in `x, y` and eases a drawn `dx, dy` toward it.
+  Eased toward a stale word the picture trails the body, by the message's
+  age and by the easing's own lag (speed / rate), and a round aimed at the
+  picture misses the body on the host: it looks like it went through. So
+  every such feature calls `Drawn.heard(s, x, y, tick)` where its sync
+  handler used to set `s.x, s.y`, and `Drawn.step(s, dt, rate, snap)` in
+  place of its ease: the word is carried on at the pace the words before
+  gave, for the time since plus the easing's lag, and the picture sits on
+  the body. `step` returns how far the picture moved, for a stride or a
+  facing. `Drawn.reset(s)` after a body is put somewhere else (a respawn).
 - `feature:serverSkipToBoss(server, quest, player)`: the launch's
   `--boss` (`src/launch.lua`, for trying a boss out): `quest` has just
   begun with `player` (the host) on its map; the feature that owns its
@@ -429,6 +456,9 @@ couple of small conventions rather than requiring each other:
   `weapons:serverProtect(server, player, seconds)` gives a player that
   protection for `seconds` more (the jet run's flight): rounds pass
   through them, and nothing hurts them.
+  `weapons:serverKill(server, victim, attacker, angle, type)` kills a
+  player on foot outright, whatever their health or armour (the
+  tutorial's traffic); the same players are spared as by `serverDamage`.
 - Damage types: every hit says what kind of hit it is (`src/features/damage`,
   design and plan in `docs/damage-types.md`): "bullet", "explosive",
   "fire", "impact", "shock" or "melee", in `Damage.types` with each one's
@@ -757,6 +787,20 @@ couple of small conventions rather than requiring each other:
   `serverStat` / `stat` for "speed", which on-foot asks.
   City 17's soldiers never carry it (`Level.loadout` weight 0); the
   Suppressors do.
+  A gun with a `ball` (the plasma rifle: 16 plasma a round, the AK's nine a
+  second, 45 a magazine; Wilbur drops it, then 180 Fcks at the shop) fires balls of plasma that
+  size in px, drawn as the plasma haulers' bolts are (`weapons/plasma.lua`:
+  a glow, a fading trail, a splash ring where each one ends) instead of
+  streaks. `damageType = "plasma"` melts armor (the damage feature). City
+  17's soldiers never carry it either.
+  A gun with a `charge` (the Bragium Bolter: `{ time = 1.4, min = 0.3 }`)
+  charges while fire is held and fires one round when it is let go. The
+  client starts the charge (`Weapons:chargeShot`) and sends `WPN_CHARGE`;
+  the host stamps it, passes it on to everyone (the whine, the glow), and
+  scales the round's `damage` and its `blast.damage` by how long it saw it
+  charge, `min` of them at a tap, all after `time`. A round fired with no
+  charge it saw start is dropped. A `ball` gun with a `blast` bursts in a
+  plasma splash (`WPN_BOOM`), drawn as a ball and not a missile.
 - `Features.byName.weapons:serverFireFrom(server, ownerId, x, y, aim, gun)`: put a
   bullet into the world from something that is not a player behind the wheel.
   `gun` is a table from `src/features/weapons/guns.lua` (the pistol when
@@ -809,6 +853,15 @@ couple of small conventions rather than requiring each other:
   (`"iron"`) for a crate of `amount` of it (a human takes what fits in
   their bag, a grenade, medkit or drink its quick slot first; the rest
   stays as a smaller crate).
+  `pickups:serverTakenBy(server, id, player)` marks a `perPlayer` drop as
+  not for `player` (taken, quietly gone from their screen: `PK_GONE`); the
+  tutorial hides its pistol from a player who carries one already.
+- `Features.byName.events:serverSummonSquirrels(server, x, y, count, r)`:
+  `count` loose squirrels (Bigfoot's, without him: events/squirrels.lua)
+  out of the ground within `r` px of (x, y), on any map. They run at the
+  nearest player in sight, bite and back off, and stay until shot (one
+  round) or the map changes. `events:serverSquirrelsLoose()` counts them.
+  The tutorial's scrap yard sends them in waves.
   `pickups:serverDropAmmo(server, x, y, magazines, by)` drops a box for one of
   the guns that take ammo, sized in that gun's magazines: half the time
   (`pickups.carriedShare`) one the player it is for carries in a weapon
@@ -870,6 +923,11 @@ the one with a plot.
   `map.blocks`; real-estate sells them and answers `real-estate:owner(plotId)`
   on the host. `real-estate:serverTransfer(server, plotId, playerId)` hands a
   plot to someone else (buildings' hostile takeover, after they have paid).
+  `real-estate:serverGrow(server, bi, bj, playerId)` grows the city by that
+  block and gives its plot to the player, and
+  `buildings:serverPlace(server, plotId, kind, ownerId)` puts a building up;
+  neither checks money or where anyone stands (the stress test);
+  `buildings:serverBatter(server, plotId, hits)` damages one.
   On the minimap and the big map every owned plot is outlined in its owner's
   colour (yours in white) and the building on it is filled in that colour
   (`Car.colorFor(owner)`, as their dot), darker for a ruin.
@@ -1107,8 +1165,13 @@ the one with a plot.
   every NPC car parked out of sight while it is in play (bots reads
   `map.traffic`), and one with `vehicles = false` is walked: on-foot turns
   everyone out beside their car and refuses to let them back in (Karen's
-  street). Pickups are scattered afresh and koins on the ground swept on
-  every switch.
+  street). One with `services = true` has the city's services on it
+  (`city:servicesHere()`, always true in the default city): the shop with
+  its sales and hires, the hospital, Handsy Men at work (the tutorial's
+  town). The Jobs board, garages, the impound lot and the city's saved
+  buildings stay the default city's (`city.current == city.DEFAULT`).
+  Pickups are scattered afresh and koins on the ground swept on every
+  switch.
 - Gym: the upgrades feature's building (`src/features/upgrades`), picked
   by `quests/jobs.lua` after the Jobs building and the shop so it never
   moves them: a third building in their block, or the nearest one to the
@@ -1153,6 +1216,31 @@ the one with a plot.
   at the last) and "DONE xN" for a job finished more than once; the victory
   screen shows the level the job was just done at, named the same way. The `--quest` launch
   option skips the lock.
+- Tutorial: `src/features/tutorial` is Shoeman's school of survival, the
+  first job on a new world's board: five quests (`tutorial-1` to
+  `tutorial-5`, `boss = "tutorial"`) chained by `next` over four maps
+  (city-map's `tutorial_maps.lua`: Shoeman's Road, Park and Scrap Yard,
+  and Shoeman's Town for the last two). Shoeman stands on each level and
+  teaches one thing: crossing a road of traffic that kills on touch
+  (`traffic.lua`, sprint and stamina), dodging his shoes (`shoe.lua`),
+  picking up, equipping, firing and reloading a pistol, then three waves
+  of squirrels (`waves.lua`), casting open borders on a horde of rioters,
+  and building, trading and selling (`build.lua`; building is free there,
+  through `buildCost`). He talks through a comms panel (`comms.lua`, the
+  lines in `story.lua`), each level has a tick list (`objectives.lua`) and
+  a checkpoint (`checkpoint.lua`; dying on the town levels brings you back
+  at the hospital), and the way on only opens when the list is done.
+  Finishing it opens the rest of the board; a world saved before it
+  counts it as done. New players start with no gun and no ability
+  (`start_gear.lua`); he hands over the first pistol and the first
+  ability (`gift.lua`), and a newcomer to a world past the tutorial gets
+  both. Each map has its own soundtrack (`theme.lua`, `music.lua`) and
+  backdrop (surroundings' `tutorial.lua`). Once it is finished Shoeman is
+  also a city event (`event.lua`, on the F8 menu), walking the city
+  throwing shoes at players and their buildings under the boss standard.
+  `Tutorial.level(id)` is the level number of a quest, nil off the
+  tutorial. The design, the tick list it was built from and its handoff
+  notes are `docs/tutorial.md`.
 - D-Day landing: `src/features/d-day` is the third boss quest, on the
   beach map. Guards stand on the map's posts sweeping thirty-degree cones
   of sight (`sight.lua`; solid cover hides you), turn to follow and fire at
@@ -1835,6 +1923,50 @@ the one with a plot.
   bodies on the host, as the belts do) and snaps shut, imps and a
   Cacodaemon called in, and its mattress soaking up rounds from the front.
   The last map follows.
+- Borderline: `src/features/borderline` and quests' "borderline" job
+  ("Left for dead", on the board after Eternal Mood), design in
+  `docs/borderline.md`. Eight maps on the frozen planet Pandoria against
+  Maximum Maximilian Max's robot army, every one on foot, built by
+  `city-map/borderline.lua` (a `Blockout` per map; what each leaves on the
+  map is in its header: `exitX, exitY`, `outside`, `grounds`, `zones`,
+  `cover` with `water` for the Refinery's molten river) and drawn by
+  `render_borderline.lua` in a cel-shaded style, a black outline round
+  every floor's edge and everything on it. The maps, bottom to top each:
+  the Frozen Wreck (`wreck`), Liar's Landing (`landing`), the Bragium Pit
+  (`pit`), Prosperity (`prosperity`), the Refinery (`refinery`), the
+  Assembly Line (`assembly`), Thousand Papercuts (`cuts`) and the Bunker
+  (`bunker`); quests "borderline", then "borderline-<map>" for the rest,
+  chained by `next`, and "home-<map>" by each way in. The borderline
+  feature finishes a level when someone reaches its way on. Hyperbole's
+  army holds the way (`borderline/army.lua`, HYP_ messages, from the map's
+  `army`: `packs`, `posts`, `squads`, placed with the builder's
+  `Blockout:pack/post/squad`): every hauler is one body on the host
+  (`chassis.lua`: walking on d-day's Nav grid, its own sight line over
+  `blocksShot`, the trigger, the torso crawl) thought for by its model's
+  brain (`junk_brain.lua`, `gun_brain.lua`, `rpg_brain.lua`,
+  `plz_brain.lua`, `jet_brain.lua`, `exp_brain.lua`, `dzr_brain.lua`,
+  `arc_brain.lua`, `bad_brain.lua`, `drone_brain.lua` for FIX and SHD,
+  `sentry_brain.lua`; army.lua's `BRAINS` by code; what the drilled ones
+  share is `drill.lua`; a brain may answer `blocks` (a blade), `burst`
+  (what it leaves going off) and `RADIUS`),
+  and drawn by `hauler_look.lua` (`drone_look.lua` has the drones and the
+  sentry, not placed yet). Their rounds carry "hyperbole" and ownerless
+  rounds pass through them; they answer `serverShotAt`, `serverEnemies`
+  ("borderline/<code>"; a jet hauler is `flying`, and `immune` in the air),
+  `serverFreezeArea` and `footstepWalkers`, and a kill raises `serverKill`
+  kind "robot" (`what` its model's code). The story is `tale.lua`'s
+  (BRL_BEAT, BRL_CHAT; the words in `story.lua`, the HUD in `hud.lua`,
+  Max's and Yappy's faces in `faces.lua`; Max's intro screen in
+  `drawScreen`). The maps' moving scenery (the Wreck's tower cranes and
+  emergency beacons, from the map's `cranes` and `beacons`) is
+  `works.lua`'s, drawn on each screen by its own clock; the Wreck is played
+  at dusk under its floodlights (`map.lights`, the night feature). Rockets that come down on marked rings are `barrage.lua`'s
+  (HYP_RAIN, going off through weapons' `explode`), plasma bolts
+  `bolts.lua`'s (HYP_BOLT, HYP_SPLASH; damage type "plasma"), the arc
+  haulers' domes `domes.lua`'s (HYP_DOME). Every map is held, the
+  Bunker by its eleven sentries; the
+  story, the rest of the army, the bosses, backdrops and music follow in
+  the stages `docs/borderline.md` lists.
 - Events: `src/features/events` is something big happening in the city.
   One event at a time, only on the default city map and off a quest; a map
   change calls it off. When one starts every minimap flashes red where the
@@ -1847,8 +1979,10 @@ the one with a plot.
   `events:serverTrigger(server, key)`, which returns false and a reason
   ("busy", "away", "nowhere", "locked") when it can't. An event whose boss
   comes from a quest waits until that quest is finished (`Events.after`:
-  Bigfoot after the alien hunt, A-Man after A-Man's quest; the Runner and
-  the Tripod are always open), greyed out in the menu until then. Each kind of event is a module
+  Bigfoot after the alien hunt, A-Man after A-Man's quest, Shoeman after
+  his tutorial; the Runner and the Tripod are always open), greyed out in
+  the menu until then. A boss comes in at a crossing away from everyone
+  (`events:serverSpawnNode(server, near, far)`). Each kind of event is a module
   in that folder listed in `Events.kinds` (the header of `events/init.lua`
   says what one has); the first is Bigfoot (`events/bigfoot.lua`): he comes
   in on a road away from everyone and goes for the nearest player, or the
@@ -1926,6 +2060,23 @@ the one with a plot.
   30% uncommon, 17% rare, 3% legendary), and every turret falls over.
   Messages: `EAM_STATE`, `EAM_BLINK`, `EAM_DOWN`, `EAM_HORDE`,
   `EAM_TURRETS` and `EAM_POP` down. Tuning is at the top of `event.lua`.
+  The fifth is Shoeman, the tutorial's teacher, whose module is
+  `src/features/tutorial/event.lua` (his brain `event_brain.lua`): bigger
+  than a player, he goes for the nearest player he can see within 1000
+  px, humans before bots, or else the nearest building a player owns. He
+  runs (150 px/s, about 5.5 s of breath) when far off, walks (45 px/s)
+  close or winded, and keeps 260 px from a player he can hit. Every 5 s,
+  with his target within 650 px and nothing in the shoe's way (a
+  building: within 260 px of its wall), he stops and throws the
+  tutorial's shoe (`tutorial/shoe.lua`, a thrower of his own: `Shoe.new`
+  with his own message kinds) with the red "DODGE!!!!": it kills players
+  on foot, wrecks cars and kills enemies on its path, and takes 250 off
+  the wall it stops at. Badly hurt he goes for a medkit, kiting; out from
+  under a player's ability; a freeze holds him, a stink sends him
+  running. 1800 health for one human; down, he spills 60 koins. His
+  portrait (`tutorial/shoeman_face.lua`) sits beside his boss bar.
+  Messages: `ESM_STATE`, `ESM_THROW`, `ESM_SHOE` and `ESM_SHOE_END` down.
+  Tuning is at the top of `tutorial/event.lua`.
 - Bosses: `src/features/bosses` is the standard every boss follows and the
   code that keeps them alike; its header spells the standard out. A boss
   has breath like a player on foot (`bosses/stamina.lua`): running spends
@@ -1982,7 +2133,8 @@ the one with a plot.
   over it with room in their bag carries it off as the item.
 - Shop: `src/features/shop` is a building in the same block as the Jobs
   building (`quests/jobs.lua` picks both from the map; `shop:here()` gives
-  it while the default city is in play) and sells everything in one place.
+  it wherever `city:servicesHere()`, through `quests:jobsBuilding()`;
+  `quests:jobs()` is the same but the default city only, where the board is) and sells everything in one place.
   It is marked on the minimap with a green bag. Stand or stop on the square
   by its door and a prompt offers the shop on the action key (F; the shop
   answers `actionTaken` there and while it is open); it opens and closes
@@ -2074,7 +2226,9 @@ the one with a plot.
   The load shows under each truck, and the employer sees what each driver
   is doing and their trucks on the minimap. Messages: `DLV_UNIT`,
   `DLV_GONE`, `DLV_YARD`, `DLV_LOST`, `DLV_SOLD`, `DLV_NO` down. Tuning is at the top of
-  `hire.lua` and `init.lua`.
+  `hire.lua` and `init.lua`. `delivery:serverHire(server, owner)` hires one
+  for free past the limit, somewhere in the traffic (the stress test);
+  `handsy-man:serverHire(server, owner)` does the same for a Handsy Man.
 - A growing city: `city:grow(bi, bj)` adds a block past the city limits and
   `city:growthSites()` lists where one may go. The map can stop being a
   rectangle, so read its bounds from `map.c0 c1 r0 r1` (tiles) or
@@ -2103,6 +2257,9 @@ the one with a plot.
   collected for koins. A dead player comes back at their garage or, with
   none, the hospital. The hospital and impound lot are buildings the city
   already had, picked from the map the same way everywhere (`garage/places.lua`).
+  `garage:hospital()` gives the hospital on any map with the city's services
+  (drawn and on the minimap there too); `garage:places()` (hospital and
+  impound lot, what garages and wrecks use) only in the default city.
   Prices are at the top of `garage/init.lua`. Messages: `GAR_PARK`,
   `GAR_TAKE`, `GAR_TOW`, `GAR_REPAIR`, `GAR_COLLECT` up; `GAR_KEPT`,
   `GAR_FREE`, `GAR_OK`, `GAR_NO` down. `weapons:serverCarHealth(car)` /
@@ -2139,6 +2296,66 @@ the one with a plot.
   needs another (the city map pushes pedestrians out of buildings through
   `Features.byName.pedestrians.crowd`). Check for nil: the other feature
   may have been deleted.
+
+## The test range
+
+A walled field to try enemies out on, one thing at a time, without playing up
+to them. Nothing in the game leads there:
+
+```bash
+love . --world <slug> --quest test-range
+```
+
+The feature is `src/features/test-range`. What stands on the field is its
+`ARMY`, the same table a Borderline map gives `map.army`, so a robot of
+Hyperbole's behaves here as on its own map, without Borderline's story. So far
+that is one hauler dock: the plasma turret, and the junk haulers it builds. A
+new post is one line; an enemy from another feature needs that feature's own
+way of being put down. The blue star south of the arrival goes home.
+
+## The stress test
+
+How the frame rate holds up in a full game: about ten players (the human
+and the civilian bots the game starts with) on a city filled with
+buildings, factories making weapons and ammo, drivers feeding them,
+buildings taking damage and Handsy Men mending them. Four cheat codes (F2
+lists them, so the number keys work too) from `src/features/stress-test`:
+
+- `concretejungle` puts up the next 15 buildings (`BATCH`) for random
+  players, free, as a supply chain in the order of `MIX`: quarries and oil
+  wells between ammo and weapons factories, now and then anything else.
+  Every product is picked at random; sources start full of what they make
+  and factories with full hoppers, so production starts at once. They fill
+  the city in diamond rings out from its centre, taking the closest empty
+  plot first and growing the city a block at a time once its own plots are
+  taken. The default city is full at 94: its 4 plots and the 90 blocks it
+  may grow into.
+- `wreckingball` starts or stops the damage: every second a random building
+  loses 10-40% of the hit points it has left (never down to a ruin).
+- `hiringspree` hires one more delivery driver and one more Handsy Man
+  (`HIRES`) for every player, free and past the shop's limits, and tops each
+  wallet up to 100000 Fcks to pay for repairs. A source is collected by one
+  driver at a time, so past about one driver per quarry or well the rest
+  cruise. A Handsy Man with nothing of his owner's to mend goes home and is
+  gone, so turn the wrecking ball on first.
+- `fpslog` starts or stops the log on your machine. Each time the number of
+  buildings, drivers or Handsy Men changes it waits 3 seconds, measures 5,
+  and appends a row (`buildings,drivers,handymen,fps,avg_ms,worst_ms`) to
+  `perf-stress.csv` in the save directory
+  (`~/.local/share/love/great-theft-auto-7/` on Linux). Turning it on
+  measures the city as it stands first; every session starts with a `#` line
+  giving the date, window size and vsync. On the host the frame includes the
+  server's tick, so log there.
+
+A full game as the shop allows it: `fpslog`, `concretejungle` seven times,
+`wreckingball`, then `hiringspree` three times (three drivers each). Go on
+hiring past that to find where it starts to cost. "Players" are people and
+civilian bots (B adds one), not police, drivers or other NPCs with a brain
+of their own. Turn vsync off in Settings > Video first, or the FPS stops at
+the screen's rate (the panel warns), and stand in the same place for every
+batch. What the test puts up is real, so a saved world keeps the buildings
+(and a human's player file their hires, up to the shop's limits): use a
+world you can throw away.
 
 ## When the hooks aren't enough
 

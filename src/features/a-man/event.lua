@@ -47,10 +47,10 @@
 --   server -> all  EAM_POP   <id> <x> <y> <facing>        a turret fell over
 
 local Protocol = require("src.net.protocol")
+local Drawn = require("src.features.drawn")
 local Features = require("src.features")
 local Body = require("src.body")
 local Audio = require("src.audio")
-local Traffic = require("src.features.bots.traffic")
 local Bosses = require("src.features.bosses")
 local Stamina = require("src.features.bosses.stamina")
 local BossBar = require("src.features.bosses.bar")
@@ -161,35 +161,9 @@ function AMan.serverStop()
   sv = nil
 end
 
---- A crossing away from everyone: about `spawnNear`..`spawnFar` px from the
---- nearest player, the nearest thing to it otherwise.
-local function spawnNode(g, server)
-  local people = {}
-  for _, p in pairs(server.players) do
-    if not p.bot and Features.present(p) then
-      local x, y = Features.bodyPose(server, p)
-      people[#people + 1] = { x = x, y = y }
-    end
-  end
-  local best, bestScore
-  for _, node in pairs(g.nodes) do
-    local near = AMan.spawnNear
-    for i, h in ipairs(people) do
-      local d = math.sqrt(dist2(node.x, node.y, h.x, h.y))
-      near = i == 1 and d or math.min(near, d)
-    end
-    local score = -math.max(0, AMan.spawnNear - near) * 2 - math.max(0, near - AMan.spawnFar) + random() * 200
-    if not bestScore or score > bestScore then
-      best, bestScore = node, score
-    end
-  end
-  return best
-end
-
 function AMan.serverBegin(server, events)
   local city = Features.byName["city-map"]
-  local g = city and city.map and Traffic.graph(city.map)
-  local node = g and spawnNode(g, server)
+  local node = events:serverSpawnNode(server, AMan.spawnNear, AMan.spawnFar)
   if not node then
     return nil
   end
@@ -485,13 +459,7 @@ function AMan.update(dt)
   if not a then
     return
   end
-  local ex, ey = a.x - a.dx, a.y - a.dy
-  if ex * ex + ey * ey > SNAP * SNAP then
-    a.dx, a.dy = a.x, a.y
-  else
-    local k = math.min(1, dt * SMOOTHING)
-    a.dx, a.dy = a.dx + ex * k, a.dy + ey * k
-  end
+  Drawn.step(a, dt, SMOOTHING, SNAP)
   if a.moving then
     a.stride = a.stride + dt * 6
   end
@@ -698,7 +666,7 @@ AMan.clientMessages = {
       return
     end
     local a = cl.a or { dx = x, dy = y, stride = 0 }
-    a.x, a.y = x, y
+    Drawn.heard(a, x, y, tick)
     a.angle = tonumber(args[4]) or a.angle or 0
     a.moving = args[5] == "1"
     a.hp = tonumber(args[6]) or a.hp or AMan.health
@@ -716,7 +684,8 @@ AMan.clientMessages = {
     cl.tears[#cl.tears + 1] = { sx = sx, sy = sy, ex = ex, ey = ey, t = 0 }
     local a = cl.a
     if a then
-      a.x, a.y, a.dx, a.dy, a.aimX, a.aimY = ex, ey, ex, ey, nil, nil -- no easing across a blink
+      a.x, a.y, a.dx, a.dy, a.aimX, a.aimY = ex, ey, ex, ey, nil, nil
+      Drawn.reset(a) -- no easing across a blink
     end
     Sounds.play("vanish", sx, sy)
     Sounds.play("appear", ex, ey, 1.6) -- quicker than his entrance

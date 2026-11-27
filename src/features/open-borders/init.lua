@@ -18,6 +18,7 @@
 --   server -> all  OB_CLEAR                                       every simp and fire gone (a new map)
 
 local Protocol = require("src.net.protocol")
+local Drawn = require("src.features.drawn")
 local Body = require("src.body")
 local Features = require("src.features")
 local Corpses = require("src.features.corpses")
@@ -58,11 +59,12 @@ end
 --- One simp down: his body on every screen (gibs under a car or in a
 --- blast; the corpses feature), and the other features price it (money
 --- drops a koin, the same as a pedestrian). `kill.cause` is the damage
---- type, a car's "impact" when not given.
+--- type, a car's "impact" when not given. The kill says `simp = true`, so
+--- a feature can tell the horde from the crowd (the tutorial counts them).
 local function simpDown(server, kill)
   server:broadcast(Protocol.encode("OB_SIMP_DOWN", kill.id, fmt(kill.x), fmt(kill.y), ("%.3f"):format(kill.angle),
     kill.by or 0, kill.cause or "impact"))
-  Features.call("serverKill", server, { kind = "pedestrian", x = kill.x, y = kill.y, by = kill.by })
+  Features.call("serverKill", server, { kind = "pedestrian", x = kill.x, y = kill.y, by = kill.by, simp = true })
 end
 
 --- A bullet passing through (x, y): the `serverShotAt` convention. A simp
@@ -152,13 +154,21 @@ function OpenBorders:serverPanicArea(_server, x, y, radius)
   end
 end
 
---- A new map: the horde and its fires stay behind on the old one.
-function OpenBorders:mapChanged(_map, server)
-  if server and sv then
+--- Public, host: every simp and fire gone at once, on every screen (a new
+--- map, or the tutorial's level 5 starting on level 4's town).
+function OpenBorders:serverClear(server)
+  if sv then
     sv.horde:clear()
     sv.simpsOut = 0
     server:broadcast(Protocol.encode("OB_CLEAR"))
-  elseif not server then
+  end
+end
+
+--- A new map: the horde and its fires stay behind on the old one.
+function OpenBorders:mapChanged(_map, server)
+  if server then
+    self:serverClear(server)
+  else
     self.simps, self.fires = {}, {}
   end
 end
@@ -180,9 +190,13 @@ function OpenBorders:serverStep(server, dt)
     return
   end
   local horde = sv.horde
-  local kills, lit = horde:step(server, dt, self)
+  local kills, lit, gone = horde:step(server, dt, self)
   for _, kill in ipairs(kills) do
     simpDown(server, kill)
+  end
+  -- Not a kill (no koin, no body): they just leave. The tutorial counts them.
+  for _, simp in ipairs(gone) do
+    Features.call("serverSimpGone", server, simp)
   end
   for _, f in ipairs(lit) do
     server:broadcast(Protocol.encode("OB_FIRE", f.id, fmt(f.x), fmt(f.y), ("%.2f"):format(Horde.FIRE_SECONDS)))
@@ -234,14 +248,8 @@ end
 
 function OpenBorders:update(dt)
   time = time + dt
-  local k = math.min(1, dt * SMOOTHING)
   for _, s in pairs(self.simps) do
-    local ex, ey = s.x - s.dx, s.y - s.dy
-    if ex * ex + ey * ey > SNAP * SNAP then
-      s.dx, s.dy = s.x, s.y
-    else
-      s.dx, s.dy = s.dx + ex * k, s.dy + ey * k
-    end
+    Drawn.step(s, dt, SMOOTHING, SNAP)
   end
   for i = #self.fires, 1, -1 do
     local f = self.fires[i]
@@ -277,7 +285,7 @@ OpenBorders.clientMessages = {
           s = { dx = x, dy = y, bob = love.math.random() * 6 }
           OpenBorders.simps[id] = s
         end
-        s.x, s.y = x, y
+        Drawn.heard(s, x, y, tick)
         s.angle = tonumber(args[i + 3]) or s.angle or 0
         s.swing = args[i + 4] == "1"
         s.look = tonumber(args[i + 5]) or 1

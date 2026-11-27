@@ -626,13 +626,9 @@ function OnFoot:drawHUD(client)
   love.graphics.setFont(UI.fonts.small)
   love.graphics.setColor(0.8, 0.8, 0.85)
   if me then
-    local sprintKey = Controls.name(Controls.bindings("sprint")[1])
-    local dodgeKey = Controls.name(Controls.bindings("dodge")[1])
-    local hint = sprintKey .. ": sprint   " .. dodgeKey .. ": dodge"
     if self:vehicleInReach(client, me) then
-      hint = key .. ": get in   " .. hint
+      love.graphics.print(key .. ": get in", 10, 136)
     end
-    love.graphics.print(hint, 10, 136)
   else
     local car = client:myVehicle()
     if car and math.abs(car.speed) <= self.exitMaxSpeed then
@@ -950,7 +946,8 @@ end
 
 --- One walker's step, the same on the host and in my own prediction:
 --- spend or regain stamina, then walk `pos` (x, y) by `move` ({ x, y,
---- sprint }) for `dt`, or let a dodge under way carry it. Leaning on the
+--- sprint }) for `dt`, or let a dodge under way carry it; then the floor
+--- carries it too, if it moves (`floorDrift`: the Assembly Line's belts). Leaning on the
 --- sprint key with an empty bar keeps it empty; you get your breath back by
 --- letting go, not by running on. `st` holds stamina, max, regen, regenIn,
 --- spent and dash; `scales` is what serverScales gives.
@@ -993,6 +990,10 @@ function OnFoot:advance(st, pos, move, dt, scales)
     local walk = self.walkSpeed * scales.walk -- the gym's
     local speed = (sprinting and self.sprintSpeed or walk) * speedScale
     pos.x, pos.y = step(pos.x, pos.y, mx / len, my / len, speed, dt)
+  end
+  local drift = Features.reduce("floorDrift", nil, pos.x, pos.y)
+  if drift then
+    pos.x, pos.y = step(pos.x, pos.y, drift.x, drift.y, 1, dt)
   end
   return sprinting
 end

@@ -29,6 +29,7 @@
 --   server -> all  ERN_DOWN  <x> <y> <angle>        he went down
 
 local Protocol = require("src.net.protocol")
+local Drawn = require("src.features.drawn")
 local Features = require("src.features")
 local Car = require("src.car")
 local Body = require("src.body")
@@ -123,36 +124,8 @@ function Runner.serverStop()
   sv = nil
 end
 
---- A crossing away from everyone: about `spawnNear`..`spawnFar` px from the
---- nearest player, the nearest thing to it otherwise.
-local function spawnNode(g, server)
-  local people = {}
-  for _, p in pairs(server.players) do
-    if not p.bot and Features.present(p) then
-      local x, y = Features.bodyPose(server, p)
-      people[#people + 1] = { x = x, y = y }
-    end
-  end
-  local best, bestScore
-  for _, node in pairs(g.nodes) do
-    if #node.exits > 0 then
-      local near = Runner.spawnNear
-      for i, h in ipairs(people) do
-        local d = math.sqrt(dist2(node.x, node.y, h.x, h.y))
-        near = i == 1 and d or math.min(near, d)
-      end
-      local score = -math.max(0, Runner.spawnNear - near) * 2 - math.max(0, near - Runner.spawnFar) + random() * 200
-      if not bestScore or score > bestScore then
-        best, bestScore = node, score
-      end
-    end
-  end
-  return best
-end
-
 function Runner.serverBegin(server, events)
-  local g = Brain.graph()
-  local node = g and spawnNode(g, server)
+  local node = events:serverSpawnNode(server, Runner.spawnNear, Runner.spawnFar)
   if not node then
     return nil
   end
@@ -397,15 +370,7 @@ function Runner.update(dt)
     return
   end
   local r = cl.r
-  -- He keeps running between packets: the server's point moves on with him.
-  r.x, r.y = r.x + math.cos(r.angle) * r.speed * dt, r.y + math.sin(r.angle) * r.speed * dt
-  local ex, ey = r.x - r.dx, r.y - r.dy
-  if ex * ex + ey * ey > SNAP * SNAP then
-    r.dx, r.dy = r.x, r.y
-  else
-    local k = math.min(1, dt * SMOOTHING)
-    r.dx, r.dy = r.dx + ex * k, r.dy + ey * k
-  end
+  Drawn.step(r, dt, SMOOTHING, SNAP)
   r.stride = r.stride + dt * (r.speed > 100 and 16 or 5)
   -- Dust behind him at full tilt.
   cl.puffIn = cl.puffIn - dt
@@ -536,7 +501,7 @@ Runner.clientMessages = {
       return
     end
     local r = cl.r or { dx = x, dy = y, stride = 0 }
-    r.x, r.y = x, y
+    Drawn.heard(r, x, y, tick)
     r.angle = tonumber(args[4]) or r.angle or 0
     r.speed = tonumber(args[5]) or 0
     r.hp = tonumber(args[6]) or r.hp or Runner.health

@@ -25,12 +25,21 @@
 -- The host checks it too: a round from cold barrels that didn't spin long
 -- enough is dropped.
 --
+-- A gun with a `charge` (the Bragium Bolter) charges while fire is held
+-- and fires one round when it is let go: the host stamps when the charging
+-- began (WPN_CHARGE, passed on to everyone for the whine and the glow) and
+-- scales the round's damage and its blast's by how long it charged, from
+-- the gun's `min` share at a tap to all of it at its `time`.
+--
 -- The flamethrower sprays short-lived tongues of fire (`flame`), each a
 -- "fire" round that sets whoever it catches on foot alight (`ignite`: the
 -- damage feature's burning). Its magazine is a tank (`tank`): a reload
 -- takes one fuel can and fills it whole. A gun's rounds can zap whoever
 -- they catch on foot (`electrify` = { seconds, dps }: shock that runs on
 -- through them) or stun them outright (`stun`, seconds): the Hunters'.
+-- A gun's rounds can be balls of plasma (`ball`, px: the plasma rifle),
+-- drawn as the plasma haulers' bolts are, small, splashing where they end
+-- (plasma.lua).
 -- Every hit has a damage type (src/features/damage, docs/damage-types.md):
 -- a gun's `damageType` or its blast's `type`, the last argument of
 -- serverDamage and damageCar, passed on to every damage hook and carried
@@ -50,9 +59,10 @@
 -- middle is where the round goes.
 --
 -- You carry your guns in `slotCount` weapon slots, one per number key:
--- key 1 fires whatever is in slot 1. Everyone starts with the pistol in
--- slot 1 and any gun with a `stock` (guns.lua, for testing) in the next
--- ones. A gun is also an item ("gun-<key>", a weapons factory makes them):
+-- key 1 fires whatever is in slot 1. A new player starts with empty
+-- slots and nothing in hand (Shoeman hands out the pistol in the
+-- tutorial), apart from any gun with a `stock` (guns.lua, for testing);
+-- bots and police fire the pistol, slots or not. A gun is also an item ("gun-<key>", a weapons factory makes them):
 -- on the inventory screen you drag one from your bag onto an empty slot to
 -- carry it (WPN_EQUIP takes the item), drag a gun from its slot into the
 -- bag to put it down (WPN_UNEQUIP gives the item back and leaves the slot
@@ -60,7 +70,8 @@
 -- (WPN_MOVE, swapping with whatever was there). The host keeps the slots
 -- and tells you them (WPN_GUNS); the HUD only lists those, and the host
 -- refuses to select or fire a gun that isn't in one (serverOwns). Putting
--- down the gun in hand leaves you holding the pistol. Nothing is trusted
+-- down the gun in hand leaves you holding the pistol if you carry it, else
+-- the gun in your lowest slot, else nothing (`fallbackGun`). Nothing is trusted
 -- from the client but the ask. A saved world keeps a player's slots and
 -- magazines for next time (serverSavePlayer); health comes back full.
 --
@@ -119,6 +130,7 @@
 --   client -> server  WPN_SELECT <gun>                 (index into guns.lua)
 --   client -> server  WPN_RELOAD
 --   client -> server  WPN_SPIN                       (winding up the barrels of the gun in hand)
+--   client -> server  WPN_CHARGE                     (charging the gun in hand: a `charge` gun)
 --   client -> server  WPN_EQUIP <gun>[@<tier>] <slot>  (the gun item I carry, into that slot)
 --   client -> server  WPN_UNEQUIP <slot>               (the gun in that slot, into my bag)
 --   client -> server  WPN_MOVE <slot> <slot>           (swap two slots)
@@ -146,6 +158,9 @@
 --   server -> all     WPN_BOOM <pid> <x> <y> <radius>  (a missile went off there)
 --   server -> all     WPN_RELOADING <id> <gun> <seconds> [<vid>]   (a reload began; vid: of that car's gun)
 --   server -> all     WPN_SPIN <id>                 (their minigun is winding up: its sound)
+--   server -> all     WPN_CHARGE <id>               (they are charging a `charge` gun: its whine and glow)
+--   server -> all     WPN_HANDS <id> <0|1>          (1: they hold no gun now, 0: a gun again; their
+--                                              body is drawn so; a latecomer gets every 1)
 --   server -> player  WPN_MAG <gun> <rounds>        (what is in a magazine now)
 --   server -> player  WPN_INFINITE <0|1>            (infinite ammo off / on)
 --   server -> player  WPN_GUNS <gun[@tier] per slot>...  (what is in each weapon slot; 0 = empty)
@@ -183,6 +198,7 @@ local Sounds = require("src.features.weapons.sounds")
 local Reloads = require("src.features.weapons.reloads")
 local Explosions = require("src.features.weapons.explosions")
 local Rockets = require("src.features.weapons.rockets")
+local Plasma = require("src.features.weapons.plasma")
 local Guns = require("src.features.weapons.guns")
 local Tiers = require("src.features.tiers")
 local Damage = require("src.features.damage")
@@ -206,6 +222,8 @@ local CAR_HEALTH = 100
 local SPAWN_PROTECTION = 1.5 -- seconds of invulnerability after respawn
 local SPIN_KEEP = 0.4 -- seconds a spun-up gun keeps turning after the last round or the trigger let go
 local SPIN_SLACK = 0.75 -- share of a spin-up the host waits for, for the trip the WPN_SPIN took
+local CHARGE_FORGET = 4 -- seconds another's charging glow is drawn without hearing the shot
+local CHARGE_SLACK = 0.1 -- seconds of a charge the host takes off, for the trip the WPN_CHARGE took
 local DEATH_TIME = 2.5 -- seconds a wreck stays gone before respawning
 local RELOAD_GRACE = 1 -- seconds past a reload's end the client waits for the host's WPN_MAG before giving up
 local SHAKE_RADIUS = 1100 -- px; explosions further away don't shake the screen
@@ -214,6 +232,7 @@ local MUZZLE_OFFSET = 26 -- px from car centre along the aim
 local FOOT_MUZZLE = 16 -- px from a body on foot (the tip of the gun in its hands), which is smaller than a car
 local FIRE_SLACK = 60 -- px a shooter's own screen may have them ahead of the host (sprinting, ping) and still fire
 -- from where they see themselves
+local FIRE_JITTER = 0.1 -- seconds a round may reach the host ahead of its gun's pace: ticks and the network bunch them
 local FOOT_RADIUS = 10 -- px; how fat a player on foot is for hit tests (a little over Body.RADIUS: the arms)
 local SWEEP_STEP = 6 -- px between hit samples along a projectile's path per tick
 local FEED_TIME = 3
@@ -300,7 +319,7 @@ Weapons.hudSlot = 0 -- health's slot in the bottom-left row of stat bars (UI.dra
 Weapons.hudIconScale = 1.8 -- the gun in hand, drawn big beside the ability circles (icons are 60 x 30 at 1)
 Weapons.hudIconW, Weapons.hudIconH = 140, 54 -- room for the longest gun (the shotgun) at that scale
 Weapons.lowMagazine = 0.25 -- at or under this share of a magazine the reload key flashes over the gun
-Weapons.gun = Guns.DEFAULT -- index of the gun I hold (the host keeps its own record)
+Weapons.gun = nil -- index of the gun I hold, nil for empty hands (the host keeps its own record)
 Weapons.slotCount = 4 -- weapon slots, cycled with Z and X (a key each only if bound in Settings)
 Weapons.slots = {} -- slot -> gun index for the guns I carry (the host says: WPN_GUNS)
 Weapons.tiers = {} -- gun index -> tier key of the one I carry, when it isn't common (WPN_GUNS too)
@@ -314,11 +333,14 @@ Weapons.lowPrompt = nil -- "R: RELOAD" while the gun in hand is nearly out with 
 Weapons.noAmmo = 0 -- seconds left of NO AMMO across the middle of the screen
 Weapons.noAmmoTime = 1.4 -- seconds it shows for after a click on an empty gun with nothing to load
 Weapons.infiniteAmmo = false -- my magazines never empty (the host says so: WPN_INFINITE)
-Weapons.showHitboxes = false
+Weapons.showHitboxes = false -- F3: cars, players and, on the host, every enemy (`serverEnemies`)
+Weapons.hostServer = nil -- the host's own server, for the enemies' hitboxes (nil on a client)
 Weapons.deadTimer = 0 -- seconds until my own car respawns (client)
 Weapons.armed = false -- held fire only counts once the button has been seen released in-game
 Weapons.spin = 0 -- 0..1: how far my gun's barrels have wound up (a gun with `spinUp`)
 Weapons.spinIdle = 0 -- seconds since they last had a reason to turn
+Weapons.charging = nil -- seconds my `charge` gun has been charging while fire is held, or nil
+Weapons.othersCharging = {} -- id -> seconds someone else's `charge` gun has been charging (WPN_CHARGE)
 Weapons.camera = nil -- last camera seen in update; needed to aim through pans and zoom
 Weapons.lensSize = 0.24 -- the scope's lens: its radius as a share of the window's shorter side
 Weapons.haloBelow = 0.2 -- under this share of my health a red halo creeps in from the screen's edges...
@@ -374,6 +396,7 @@ function Weapons:resetSynced()
   self.carHealth = {}
   self.carMax = {}
   self.kills = {}
+  self.emptyHands = {} -- player id -> true: holds no gun (WPN_HANDS)
   self.slots = self:startSlots()
   self.tiers = {}
   self.mags = {}
@@ -407,7 +430,7 @@ function Weapons:enterGame()
   self.hitType = {}
   self.feed = nil
   self.cooldown = 0
-  self.gun = Guns.DEFAULT
+  self.gun = nil -- update picks up what WPN_GUNS put in my slots
   self.reloading = nil
   self.carMags, self.carReloading = {}, nil
   self.ammoNotice, self.noAmmo = nil, 0
@@ -416,13 +439,25 @@ function Weapons:enterGame()
   self.halo = 0
   self.armed = false -- the click on "Start game" is still held on the first frame
   self.spin, self.spinIdle = 0, 0
+  self.charging, self.othersCharging = nil, {}
   Explosions.clear()
   Rockets.clear()
+  Plasma.clear()
   Sounds.stopAll()
   Reloads.clear()
 end
 
+--- Does player `id` hold no gun on this screen? Mine I know at once; the
+--- others' the host tells (WPN_HANDS). The core draws their body so.
+function Weapons:emptyHanded(client, id)
+  if id == client.myId then
+    return self.gun == nil
+  end
+  return self.emptyHands[id] == true
+end
+
 function Weapons:exitGame()
+  self.hostServer = nil
   self:resetSynced()
   self:enterGame()
 end
@@ -501,6 +536,9 @@ function Weapons:tryReload(client)
     end
     return
   end
+  if not self.gun then
+    return -- empty hands
+  end
   local gun = self:gunAt(self.gun)
   if self.reloading or self.infiniteAmmo then
     return
@@ -539,7 +577,7 @@ end
 --- The `stat` convention on a client: my own steps slow to the gun's
 --- `pace` while its barrels turn, as the host's do (serverStat).
 function Weapons:stat(value, client, id, name)
-  if name ~= "speed" or id ~= client.myId or self.spin <= 0 then
+  if name ~= "speed" or id ~= client.myId or self.spin <= 0 or not self.gun then
     return value
   end
   local gun = self:gunAt(self.gun)
@@ -550,8 +588,8 @@ end
 --- and it could fire, telling the host (and so everyone near) as they
 --- start; past SPIN_KEEP without a reason to turn they are cold again.
 function Weapons:windBarrels(client, dt, held)
-  local gun = self:gunAt(self.gun)
-  if not gun.spinUp or self:myMount(client) then
+  local gun = self.gun and self:gunAt(self.gun)
+  if not (gun and gun.spinUp) or self:myMount(client) then
     self.spin, self.spinIdle = 0, 0
     return
   end
@@ -576,12 +614,49 @@ function Weapons:windBarrels(client, dt, held)
   end
 end
 
+--- A gun with a `charge`, a tick of it: a pull starts charging it (the host
+--- hears, WPN_CHARGE) while it has a round and is ready; held, it charges
+--- (no more than its `time`); let go, it fires (`tryFire`, the host timing
+--- the charge itself). Empty, a pull clicks as any gun does.
+function Weapons:chargeShot(client, dt, held)
+  if not held then
+    self.armed = true
+    if self.charging then
+      self.charging = nil
+      self:tryFire(client)
+    end
+    return
+  end
+  if self.charging then
+    self.charging = math.min(self:gunAt(self.gun).charge.time, self.charging + dt)
+    return
+  end
+  if not self.armed then
+    return
+  end
+  self.armed = false
+  if (self.mags[self.gun] or 0) < 1 or self.cooldown > 0 or self.reloading
+    or Features.any("held", client, client.myId) or Features.any("pointerTaken", client)
+    or Features.any("fireTaken", client) then
+    self:tryFire(client) -- (the click, the reload, or nothing)
+    return
+  end
+  self.charging = 0
+  client:send(Protocol.encode("WPN_CHARGE"))
+  local x, y = clientPose(client, client.myId)
+  if x then
+    Sounds.play("bolter-charge", x, y, 1)
+  end
+end
+
 function Weapons:tryFire(client)
   local car, mounted = self:myMount(client)
   if car then
     return self:tryFireMounted(client, car, mounted)
   end
-  if self.cooldown > 0 or self.reloading or Features.any("held", client, client.myId) then
+  if not self.gun then
+    return -- empty hands
+  elseif self.cooldown > 0 or self.reloading or Features.any("held", client, client.myId) then
     return -- cooling down, reloading, or held still (frozen)
   elseif Features.any("pointerTaken", client) then
     return -- a screen (the inventory) has the mouse
@@ -662,13 +737,14 @@ end
 
 --- Switch to gun `index` and tell the host. The cooldown carries over, so
 --- swapping is no faster than waiting.
---- The weapon slots everyone starts with: the pistol in slot 1, then any
---- gun with a `stock`, as far as the slots go.
+--- The weapon slots a new player starts with: none but any gun with a
+--- `stock` (testing), as far as the slots go. The pistol comes from
+--- Shoeman in the tutorial.
 function Weapons:startSlots()
-  local slots = { [1] = Guns.DEFAULT }
-  local n = 1
+  local slots = {}
+  local n = 0
   for i, gun in ipairs(Guns.list) do
-    if gun.stock and i ~= Guns.DEFAULT and n < self.slotCount then
+    if gun.stock and n < self.slotCount then
       n = n + 1
       slots[n] = i
     end
@@ -684,6 +760,22 @@ local function slotOf(slots, index)
     end
   end
   return nil
+end
+
+--- What the hand holds when the gun in it is no longer carried: the pistol
+--- if it is in `slots`, else the gun in the lowest slot, else nil (empty
+--- hands). Host and client both follow it, so neither needs telling.
+local function fallbackGun(slots)
+  if slotOf(slots, Guns.DEFAULT) then
+    return Guns.DEFAULT
+  end
+  local low
+  for slot in pairs(slots) do
+    if Guns.list[slots[slot]] and (not low or slot < low) then
+      low = slot
+    end
+  end
+  return low and slots[low]
 end
 
 --- Do I carry gun `index`, as far as the host has told me?
@@ -822,11 +914,16 @@ function Weapons:update(dt, client, camera)
   -- Ease the halo in and out rather than snap it with every hit and heal.
   self.halo = self.halo + (self:haloTarget(client) - self.halo) * math.min(1, dt * 4)
   if not self:owns(self.gun) then
-    self.gun, self.reloading = Guns.DEFAULT, nil -- the host does the same when a gun is put down
+    self.gun, self.reloading = fallbackGun(self.slots), nil -- the host does the same when a gun is put down
   end
   local held = Controls.isDown("fire")
   self:windBarrels(client, dt, held)
-  if not held then
+  for id, t in pairs(self.othersCharging) do
+    self.othersCharging[id] = t + dt < CHARGE_FORGET and t + dt or nil
+  end
+  if self.gun and self:gunAt(self.gun).charge and not self:myMount(client) then
+    self:chargeShot(client, dt, held)
+  elseif not held then
     self.armed = true
   elseif self.armed then
     self:tryFire(client)
@@ -848,7 +945,9 @@ function Weapons:update(dt, client, camera)
     local wall = blocked(p.x, p.y)
     local spent = p.age > ttl or wall
     if gun.blast then
-      Rockets.trail(p, dt)
+      if not gun.ball then -- (a ball of plasma leaves no smoke)
+        Rockets.trail(p, dt)
+      end
       -- A missile goes off when the host says so (WPN_BOOM); until then it
       -- sits where it struck. Dropped only if that message never comes.
       if spent then
@@ -864,7 +963,10 @@ function Weapons:update(dt, client, camera)
       end
       -- And kicks up sparks and dust at its face, on every screen: each
       -- one flies every round itself, so no word from the host is needed.
-      if wall and not gun.flame and p.age <= ttl then
+      -- A ball of plasma splashes instead, wall or not.
+      if gun.ball then
+        Plasma.splash(p.x, p.y, gun.ball)
+      elseif wall and not gun.flame and p.age <= ttl then
         local x, y = wallFace(p.x - p.vx * dt, p.y - p.vy * dt, p.x, p.y)
         Explosions.impact(x, y, p.vx, p.vy)
       end
@@ -872,6 +974,7 @@ function Weapons:update(dt, client, camera)
     end
   end
   Rockets.update(dt)
+  Plasma.update(dt)
   for _, flashes in ipairs({ self.hitFlash, self.carFlash }) do
     for id, t in pairs(flashes) do
       if t - dt <= 0 then
@@ -960,6 +1063,28 @@ local function drawFlame(p, gun)
   love.graphics.circle("fill", p.x, p.y + wobble, r * 0.45)
 end
 
+--- Every enemy's hitbox, from where the host has it (`serverEnemies`):
+--- red, grey while nothing can hurt it, a cross for one with no radius.
+--- Only the host knows them, so a client draws none.
+local function drawEnemyHitboxes(server)
+  if not server then
+    return
+  end
+  Features.call("serverEnemies", server, function(e)
+    if e.immune then
+      love.graphics.setColor(0.6, 0.6, 0.6, 0.9)
+    else
+      love.graphics.setColor(1, 0.25, 0.25, 0.9)
+    end
+    if e.radius then
+      love.graphics.circle("line", e.x, e.y, e.radius)
+    else
+      love.graphics.line(e.x - 6, e.y - 6, e.x + 6, e.y + 6)
+      love.graphics.line(e.x - 6, e.y + 6, e.x + 6, e.y - 6)
+    end
+  end)
+end
+
 function Weapons:drawAboveCars(client)
   Rockets.drawTrail()
   Explosions.drawAbove()
@@ -970,7 +1095,9 @@ function Weapons:drawAboveCars(client)
   local now = love.timer.getTime()
   for _, p in pairs(self.projectiles) do
     local gun = Guns.at(p.gun)
-    if gun.blast then
+    if gun.ball then
+      Plasma.drawBall(p, gun.ball, now)
+    elseif gun.blast then
       Rockets.drawMissile(p, now)
     elseif gun.flame then
       drawFlame(p, gun)
@@ -991,6 +1118,22 @@ function Weapons:drawAboveCars(client)
     end
   end
   love.graphics.setLineWidth(1)
+  Plasma.drawSplashes()
+  -- A `charge` gun charging: mine swelling at my muzzle, another's glowing on them.
+  local me = self.charging and self:gunAt(self.gun).charge
+  if me then
+    local x, y = clientPose(client, client.myId)
+    local aim = self:aimAngle(client)
+    if x and aim then
+      Plasma.drawCharge(x + math.cos(aim) * FOOT_MUZZLE, y + math.sin(aim) * FOOT_MUZZLE, self.charging / me.time, now)
+    end
+  end
+  for id, t in pairs(self.othersCharging) do
+    local x, y = clientPose(client, id)
+    if x then
+      Plasma.drawCharge(x, y, math.min(1, t / 1.4), now)
+    end
+  end
 
   local function bar(px, py, hp, max, bw, dy)
     local bh = 4
@@ -1005,8 +1148,10 @@ function Weapons:drawAboveCars(client)
     return id ~= nil and id ~= client.myId and Features.any("hidden", client, id)
   end
   -- A bar under every car in the world, driven or not: the car's own health.
+  -- Not under a car another feature keeps bare (`carBarHidden`: the
+  -- tutorial's traffic, which would show its bar over the tunnel roofs).
   for vid, v in pairs(client.vehicles) do
-    if not hidden(v.driver) then
+    if not hidden(v.driver) and not Features.any("carBarHidden", client, vid) then
       local max = self.carMax[vid] or CAR_HEALTH
       bar(v.dx, v.dy, self.carHealth[vid] or max, max, Car.WIDTH, Car.HEIGHT / 2 + 8)
       if self.carFlash[vid] then
@@ -1041,6 +1186,7 @@ function Weapons:drawAboveCars(client)
     for _, b in pairs(client.bodies) do
       love.graphics.circle("line", b.dx, b.dy, FOOT_RADIUS)
     end
+    drawEnemyHitboxes(self.hostServer)
   end
   love.graphics.setColor(1, 1, 1)
 end
@@ -1317,11 +1463,8 @@ end
 function Weapons:drawHUD(client)
   local max = self.maxHealth[client.myId] or MAX_HEALTH
   local hp = self.health[client.myId] or max
-  -- Kills top left; health, the car's and the guns have their own readouts
-  -- (the bar bottom left, the one over the car, the gun in hand).
-  love.graphics.setFont(UI.fonts.small)
-  love.graphics.setColor(1, 1, 1)
-  love.graphics.print(("kills %d"):format(self.kills[client.myId] or 0), 10, 46)
+  -- Health, the car's and the guns have their own readouts (the bar bottom
+  -- left, the one over the car, the gun in hand).
   -- Health stands first in the bottom-left row of stat bars: always red,
   -- and flashing once it is down to under 30%.
   local frac = hp / max
@@ -1446,6 +1589,16 @@ Weapons.clientMessages = {
       Weapons.reloading, Weapons.ammoNotice, Weapons.noAmmo = nil, nil, 0
     end
   end,
+  WPN_CHARGE = function(client, args)
+    local id = idOf(args[1])
+    if id and id ~= client.myId then
+      Weapons.othersCharging[id] = 0
+      local x, y = clientPose(client, id)
+      if x then
+        Sounds.play("bolter-charge", x, y, 1)
+      end
+    end
+  end,
   WPN_SPIN = function(client, args)
     local id = tonumber(args[1])
     if id and id ~= client.myId then -- mine I heard as I pulled the trigger
@@ -1483,6 +1636,12 @@ Weapons.clientMessages = {
       Weapons.health[id] = hp
     end
   end,
+  WPN_HANDS = function(_client, args)
+    local id = tonumber(args[1])
+    if id then
+      Weapons.emptyHands[id] = args[2] == "1" or nil
+    end
+  end,
   WPN_MAX = function(_client, args)
     local id, max = tonumber(args[1]), tonumber(args[2])
     if id and max then
@@ -1495,7 +1654,10 @@ Weapons.clientMessages = {
     if p then
       Weapons.projectiles[pid] = nil
       -- Where the host says it struck: mine has flown on a little by now.
-      if x and y and not Guns.at(p.gun).flame then
+      local gun = Guns.at(p.gun)
+      if x and y and gun.ball then
+        Plasma.splash(x, y, gun.ball)
+      elseif x and y and not gun.flame then
         Explosions.hit(x, y, p.vx, p.vy, args[4])
       end
     end
@@ -1505,6 +1667,10 @@ Weapons.clientMessages = {
     local x, y, vx, vy = tonumber(args[3]), tonumber(args[4]), tonumber(args[5]), tonumber(args[6])
     local gun = Guns.at(tonumber(args[7]))
     local quiet = args[8] == "1"
+    local who = idOf(args[2])
+    if who then
+      Weapons.othersCharging[who] = nil -- (its charge let go)
+    end
     if pid and x and y and vx and vy then
       local tint = nil
       local r, g, b = (args[9] or ""):match("^(%x%x)(%x%x)(%x%x)$")
@@ -1539,10 +1705,15 @@ Weapons.clientMessages = {
   --- and wrecks.
   WPN_BOOM = function(client, args)
     local pid, x, y = tonumber(args[1]), tonumber(args[2]), tonumber(args[3])
+    local p = pid and Weapons.projectiles[pid]
+    local gun = p and Guns.at(p.gun)
     if pid then
       Weapons.projectiles[pid] = nil
     end
-    if x and y then
+    if x and y and gun and gun.ball and gun.blast then -- a ball of plasma bursting: purple, a splash ring
+      Plasma.splash(x, y, gun.blast.radius / 4)
+      boom(client, x, y, Damage.of("plasma").color)
+    elseif x and y then
       boom(client, x, y, { 0.35, 0.38, 0.3 })
     end
   end,
@@ -1558,8 +1729,11 @@ Weapons.clientMessages = {
       Weapons.projectiles[pid] = nil
       -- Blood where it went in: at the edge of their body facing the round.
       local pose = victim and poseOf(client, victim)
-      if pose and not Guns.at(p.gun).flame then
-        local len = math.max(1, math.sqrt(p.vx * p.vx + p.vy * p.vy))
+      local gun = Guns.at(p.gun)
+      local len = math.max(1, math.sqrt(p.vx * p.vx + p.vy * p.vy))
+      if pose and gun.ball then
+        Plasma.splash(pose.x - p.vx / len * FOOT_RADIUS, pose.y - p.vy / len * FOOT_RADIUS, gun.ball)
+      elseif pose and not gun.flame then
         Explosions.hit(pose.x - p.vx / len * FOOT_RADIUS, pose.y - p.vy / len * FOOT_RADIUS, p.vx, p.vy)
       end
     end
@@ -1581,8 +1755,12 @@ Weapons.clientMessages = {
     if at and (amount or QUIET_HIT) >= QUIET_HIT then
       Sounds.play(Sounds.hitName("car", dtype), at.x, at.y, 0.9 + love.math.random() * 0.2)
     end
-    if pid and pid > 0 then
+    local p = pid and pid > 0 and Weapons.projectiles[pid]
+    if p then
       Weapons.projectiles[pid] = nil
+      if Guns.at(p.gun).ball then
+        Plasma.splash(p.x, p.y, Guns.at(p.gun).ball)
+      end
     end
     if vid and hp then
       Weapons.carHealth[vid] = hp
@@ -1700,25 +1878,43 @@ local function fullMagazines()
   return mags
 end
 
+--- A new player's record on the host: start slots, full magazines, the
+--- pistol in a bot's hand (bots fire any gun, slots or not) and in a
+--- human's only if their slots hold it.
+local function freshPlayer(self, player, protectedUntil)
+  local slots = self:startSlots()
+  return {
+    hp = MAX_HEALTH,
+    max = MAX_HEALTH,
+    kills = 0,
+    gun = player.bot and Guns.DEFAULT or fallbackGun(slots), -- nil: empty hands
+    slots = slots,
+    tiers = {}, -- gun index -> tier key of the one in their slots, when it isn't common
+    mags = fullMagazines(),
+    spawn = { x = player.body.x, y = player.body.y, angle = player.body.facing },
+    lastFire = -math.huge,
+    protectedUntil = protectedUntil,
+  }
+end
+
 function Weapons:serverStart(server)
-  local sv = { time = 0, projectiles = {}, nextId = 1, players = {}, cars = {}, targets = {}, unlocked = {} }
+  local sv = {
+    time = 0,
+    projectiles = {},
+    nextId = 1,
+    players = {},
+    cars = {},
+    targets = {},
+    unlocked = {},
+    emptyHands = {}, -- player id -> true: told everyone they hold no gun (WPN_HANDS)
+  }
   for id, p in pairs(server.players) do
     if p.body then
-      sv.players[id] = {
-        hp = MAX_HEALTH,
-        max = MAX_HEALTH,
-        kills = 0,
-        gun = Guns.DEFAULT,
-        slots = self:startSlots(),
-        tiers = {}, -- gun index -> tier key of the one in their slots, when it isn't common
-        mags = fullMagazines(),
-        spawn = { x = p.body.x, y = p.body.y, angle = p.body.facing },
-        lastFire = -math.huge,
-        protectedUntil = SPAWN_PROTECTION,
-      }
+      sv.players[id] = freshPlayer(self, p, SPAWN_PROTECTION)
     end
   end
   self.sv = sv
+  self.hostServer = server
   for _, p in pairs(server.players) do
     self:giveStock(server, p)
     self:sendGuns(server, p)
@@ -1758,23 +1954,15 @@ end
 --- A player (human or bot) added while the game is running.
 function Weapons:serverPlayerJoined(server, player)
   if self.sv and player.body and not self.sv.players[player.id] then
-    self.sv.players[player.id] = {
-      hp = MAX_HEALTH,
-      max = MAX_HEALTH,
-      kills = 0,
-      gun = Guns.DEFAULT,
-      slots = self:startSlots(),
-      tiers = {},
-      mags = fullMagazines(),
-      spawn = { x = player.body.x, y = player.body.y, angle = player.body.facing },
-      lastFire = -math.huge,
-      protectedUntil = self.sv.time + SPAWN_PROTECTION,
-    }
+    self.sv.players[player.id] = freshPlayer(self, player, self.sv.time + SPAWN_PROTECTION)
     self:giveStock(server, player)
     self:sendGuns(server, player)
   end
   if self.sv and player.body and not player.bot then
     self:sendHealth(server, player)
+    for id in pairs(self.sv.emptyHands) do
+      server:send(player, Protocol.encode("WPN_HANDS", id, 1))
+    end
   end
 end
 
@@ -1833,6 +2021,7 @@ function Weapons:serverPlayerLeft(server, player)
     end
     self.sv.players[player.id] = nil
     self.sv.unlocked[player.id] = nil
+    self.sv.emptyHands[player.id] = nil
   end
 end
 
@@ -2089,7 +2278,7 @@ function Weapons:serverUnequip(server, player, slot)
     st.tiers[index] = nil
   end
   if st.gun == index then
-    st.gun, st.reloadUntil = Guns.DEFAULT, nil
+    st.gun, st.reloadUntil = fallbackGun(st.slots), nil
   end
   self:sendGuns(server, player)
   return true
@@ -2203,8 +2392,9 @@ function Weapons:serverSavePlayer(_server, player)
 end
 
 --- Put back what serverSavePlayer kept, over the start loadout. Guns no
---- longer in guns.lua, bad slots and repeats are dropped; the pistol always
---- has a slot; magazines hold 0 to their size.
+--- longer in guns.lua, bad slots and repeats are dropped; magazines hold 0
+--- to their size. Empty slots stay empty (a player saved before the
+--- tutorial had the pistol in one, so it comes back with them).
 function Weapons:serverLoadPlayer(server, player, data)
   local st = self.sv and self.sv.players[player.id]
   if not st or type(data) ~= "table" or (tonumber(data.version) or 0) > SAVE_VERSION then
@@ -2232,18 +2422,9 @@ function Weapons:serverLoadPlayer(server, player, data)
       end
     end
     st.tiers = tiers
-    if not slotOf(slots, Guns.DEFAULT) then
-      local free = 1 -- the first empty slot, or slot 1 when all are full
-      for slot = self.slotCount, 1, -1 do
-        if not slots[slot] then
-          free = slot
-        end
-      end
-      slots[free] = Guns.DEFAULT
-    end
     st.slots = slots
-    if not slotOf(slots, st.gun) then
-      st.gun, st.reloadUntil = Guns.DEFAULT, nil
+    if not player.bot and not slotOf(slots, st.gun) then
+      st.gun, st.reloadUntil = fallbackGun(slots), nil
     end
   end
   if type(data.mags) == "table" then
@@ -2262,20 +2443,27 @@ function Weapons:serverLoadPlayer(server, player, data)
   end
 end
 
---- The gun `player` holds, dropped back to the pistol if it is no longer
---- theirs. The client does the same on its own.
+--- The gun `player` holds, or nil for empty hands; one no longer theirs
+--- drops back to `fallbackGun` (a bot's to the pistol). The client does
+--- the same on its own.
 local function heldGun(self, player, st)
   if not self:serverOwns(player, st.gun) then
-    st.gun, st.reloadUntil = Guns.DEFAULT, nil
+    st.gun, st.reloadUntil = player.bot and Guns.DEFAULT or fallbackGun(st.slots), nil
   end
   return st.gun
+end
+
+--- The tuned numbers of the gun `player` holds, or nil for empty hands.
+local function heldStats(self, player, st)
+  local index = heldGun(self, player, st)
+  return index and gunOf(st, index)
 end
 
 --- Are the barrels of `player`'s gun in hand turning on the host: winding
 --- up (WPN_SPIN) or firing? Returns that gun when they are.
 local function turning(self, player, st)
-  local gun = gunOf(st, heldGun(self, player, st))
-  if not gun.spinUp or player.vehicle then
+  local gun = heldStats(self, player, st)
+  if not (gun and gun.spinUp) or player.vehicle then
     return nil
   end
   local t = self.sv.time
@@ -2302,12 +2490,37 @@ function Weapons:serverSpin(server, player)
   if not (st and player.body) or player.vehicle then
     return
   end
-  local gun = gunOf(st, heldGun(self, player, st))
-  if not gun.spinUp or (st.spinAt and sv.time - st.spinAt < SPIN_KEEP) then
+  local gun = heldStats(self, player, st)
+  if not (gun and gun.spinUp) or (st.spinAt and sv.time - st.spinAt < SPIN_KEEP) then
     return
   end
   st.spinAt = sv.time
   server:broadcast(Protocol.encode("WPN_SPIN", player.id))
+end
+
+--- `player` is charging the gun in hand (WPN_CHARGE): from now the host
+--- times the charge (serverFire), and everyone hears it.
+function Weapons:serverCharge(server, player)
+  local sv = self.sv
+  local st = sv and sv.players[player.id]
+  if not (st and player.body) or player.vehicle then
+    return
+  end
+  local gun = heldStats(self, player, st)
+  if not (gun and gun.charge) or (st.chargeAt and sv.time - st.chargeAt < 0.2) then
+    return
+  end
+  st.chargeAt = sv.time
+  server:broadcast(Protocol.encode("WPN_CHARGE", player.id))
+end
+
+--- `gun` as charged for `held` seconds (a `charge` gun): its round's damage
+--- and its blast's, from its `min` share to all of it at its `time`.
+local function charged(gun, held)
+  local c = gun.charge
+  local k = c.min + (1 - c.min) * math.max(0, math.min(1, held / c.time))
+  local blast = gun.blast and setmetatable({ damage = gun.blast.damage * k }, { __index = gun.blast })
+  return setmetatable({ damage = gun.damage * k, blast = blast }, { __index = gun })
 end
 
 --- Where a shot on foot starts from: where the shooter's own screen had
@@ -2330,6 +2543,19 @@ local function firedFrom(bx, by, seenX, seenY)
   return seenX, seenY
 end
 
+--- Has the gun held in `state` (a player's, a car's) cooled down by `time`?
+--- The host counts in ticks and shots reach it bunched up, so two in a row
+--- may look too close together when they were not: a gun is held to its pace
+--- over time, not shot by shot (`serverFired` books each one).
+local function cooledDown(state, time)
+  return time >= (state.nextFire or -math.huge)
+end
+
+--- `state`'s gun fired at `time`, with `cooldown` to wait.
+local function serverFired(state, time, cooldown)
+  state.nextFire = math.max(state.nextFire or -math.huge, time - FIRE_JITTER) + cooldown
+end
+
 --- Fire a projectile for `player` toward `aim` (radians), subject to the
 --- cooldown. Used by WPN_FIRE and by other features (bots). On foot,
 --- (seenX, seenY) is where the shooter's screen had them (`firedFrom`).
@@ -2343,8 +2569,10 @@ function Weapons:serverFire(server, player, aim, seenX, seenY)
   if player.vehicle and not player.bot then
     return self:serverFireMounted(server, player, aim) -- behind the wheel: the car's gun or nothing
   end
-  local gun = gunOf(st, heldGun(self, player, st))
-  if sv.time - st.lastFire < gun.cooldown * 0.9 then
+  local gun = heldStats(self, player, st)
+  if not gun then
+    return false -- empty hands
+  elseif not cooledDown(st, sv.time) then
     return false -- firing faster than allowed; drop it
   end
   if Features.any("serverHeld", server, player) then
@@ -2361,6 +2589,16 @@ function Weapons:serverFire(server, player, aim, seenX, seenY)
       return false
     end
   end
+  if gun.charge then
+    -- Only a charge the host saw start (WPN_CHARGE), timed by the host; a
+    -- bot fires it charged all the way.
+    if not (player.bot or st.chargeAt) then
+      server:send(player, Protocol.encode("WPN_MAG", st.gun, st.mags[st.gun] or 0))
+      return false
+    end
+    gun = charged(gun, player.bot and gun.charge.time or sv.time - st.chargeAt - CHARGE_SLACK)
+    st.chargeAt = nil
+  end
   local counted = not (player.bot or st.infiniteAmmo) -- bots, police and cheaters never run dry
   if counted and (st.reloadUntil or (st.mags[st.gun] or 0) < 1) then
     -- Reloading, or empty: nothing leaves the barrel. Put the shooter's
@@ -2372,14 +2610,19 @@ function Weapons:serverFire(server, player, aim, seenX, seenY)
     st.mags[st.gun] = st.mags[st.gun] - 1
   end
   st.lastFire = sv.time
+  serverFired(st, sv.time, gun.cooldown)
 
   local bx, by, onFoot = bodyPose(server, player)
   if onFoot and seenX then
     bx, by = firedFrom(bx, by, seenX, seenY)
   end
   local muzzle = onFoot and FOOT_MUZZLE or MUZZLE_OFFSET
-  return self:serverFireFrom(server, player.id, bx + math.cos(aim) * muzzle, by + math.sin(aim) * muzzle, aim, gun,
-    nil, true)
+  local fired = self:serverFireFrom(server, player.id, bx + math.cos(aim) * muzzle, by + math.sin(aim) * muzzle, aim,
+    gun, nil, true)
+  if counted and st.mags[st.gun] < 1 then
+    Features.call("serverMagazineEmptied", server, player, st.gun)
+  end
+  return fired
 end
 
 --- Turn infinite ammo on or off for `player`, for the rest of the game
@@ -2446,8 +2689,8 @@ function Weapons:serverReload(server, player)
   if not (st and player.body and Features.present(player)) or st.reloadUntil or st.deadUntil or st.infiniteAmmo then
     return false
   end
-  local gun = gunOf(st, heldGun(self, player, st))
-  if (st.mags[st.gun] or 0) >= gun.magazine or spareRounds(player, gun) < 1 then
+  local gun = heldStats(self, player, st)
+  if not gun or (st.mags[st.gun] or 0) >= gun.magazine or spareRounds(player, gun) < 1 then
     return false
   end
   st.reloadUntil = sv.time + gun.reload
@@ -2469,10 +2712,11 @@ function Weapons:serverFireMounted(server, player, aim)
     server:send(player, Protocol.encode("WPN_CARMAG", car.id, cs.mag)) -- put their count right
     return false
   end
-  if sv.time - (cs.lastFire or -math.huge) < gun.cooldown * 0.9 then
+  if not cooledDown(cs, sv.time) then
     return false -- faster than the gun fires; drop it
   end
-  cs.mag, cs.lastFire = cs.mag - 1, sv.time
+  cs.mag = cs.mag - 1
+  serverFired(cs, sv.time, gun.cooldown)
   return self:serverFireFrom(server, player.id, car.x + math.cos(aim) * MUZZLE_OFFSET,
     car.y + math.sin(aim) * MUZZLE_OFFSET, aim, gun)
 end
@@ -2550,6 +2794,9 @@ function Weapons:finishReloads(server)
       st.mags[st.gun] = (st.mags[st.gun] or 0) + got
       if p then
         server:send(p, Protocol.encode("WPN_MAG", st.gun, st.mags[st.gun]))
+        if got > 0 then
+          Features.call("serverReloaded", server, p, st.gun)
+        end
       end
     end
   end
@@ -2561,6 +2808,9 @@ Weapons.serverMessages = {
   end,
   WPN_SPIN = function(server, player)
     Weapons:serverSpin(server, player)
+  end,
+  WPN_CHARGE = function(server, player)
+    Weapons:serverCharge(server, player)
   end,
   WPN_SELECT = function(server, player, args)
     Weapons:serverSelectGun(server, player, tonumber(args[1]))
@@ -2966,6 +3216,20 @@ function Weapons:serverDamage(server, victim, attacker, amount, angle, dtype)
   return self:damage(server, victim, attacker and attacker.id, amount, 0, angle, dtype)
 end
 
+--- Public: kill `victim` on foot outright, whatever they wear or their
+--- health (the tutorial's traffic). Who can be hit is as for damage: present,
+--- alive and not under spawn protection. Returns true if they died.
+function Weapons:serverKill(server, victim, attacker, angle, dtype)
+  local sv = self.sv
+  local st = sv and sv.players[victim.id]
+  if not st or not Features.present(victim) or victim.vehicle or st.deadUntil or sv.time < st.protectedUntil then
+    return false
+  end
+  Features.call("serverPlayerDamaged", server, victim, attacker, st.hp, Damage.key(dtype), angle)
+  self:die(server, victim, attacker and attacker.id, 0, angle, dtype)
+  return true
+end
+
 --- Keep wrecks parked at their slot and bring the dead back when their time
 --- is up: alive again at the slot, behind the wheel of their own car (on
 --- foot, if somebody drove off in it).
@@ -3022,6 +3286,22 @@ function Weapons:updateWrecks(server)
   end
 end
 
+--- Everyone hears when a player's hands go empty or hold a gun again
+--- (WPN_HANDS), so every screen draws their body right. Asked every step
+--- rather than at each change: a gun leaves the hand by equip, unequip,
+--- load and `heldGun`'s fallback alike.
+function Weapons:tellHands(server)
+  local sv = self.sv
+  for id, st in pairs(sv.players) do
+    local p = server.players[id]
+    local empty = p ~= nil and not p.bot and heldGun(self, p, st) == nil
+    if empty ~= (sv.emptyHands[id] == true) then
+      sv.emptyHands[id] = empty or nil
+      server:broadcast(Protocol.encode("WPN_HANDS", id, empty and 1 or 0))
+    end
+  end
+end
+
 function Weapons:serverStep(server, dt)
   local sv = self.sv
   if not sv then
@@ -3031,6 +3311,7 @@ function Weapons:serverStep(server, dt)
   self:updateWrecks(server)
   self:finishReloads(server)
   self:tellNewDrivers(server)
+  self:tellHands(server)
   local i = 1
   while i <= #sv.projectiles do
     local p = sv.projectiles[i]
