@@ -14,6 +14,14 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+### Added
+- The wiki has a Soundtracks page: every theme in the game (the menu's two and each quest map's), where it plays,
+  how long it runs, and a recording to listen to, intros included.
+
+### Fixed
+- The wiki's plasma rifle and Bragium Bolter pages say who drops them (Wilbur and BNK-9), and Borderline's
+  enemies are listed under "Borderline" in the enemy index.
+
 ## [0.44.1] - 2026-11-01
 
 Your shots land: holding the trigger no longer sends rounds through enemies, and enemies are drawn where they really

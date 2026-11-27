@@ -466,6 +466,26 @@ function CyberFeud:serverEnemies(server, add)
 end
 
 --- The wiki's page on them (tools/wiki, docs/wiki.md).
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): each level's theme (THEMES), the Roof's two.
+function CyberFeud:wikiMusic(add)
+  local function theme(id, quest, name, Theme, about)
+    add({ id = id, name = name, quest = quest, about = about, render = Theme.render, duration = Theme.duration() })
+  end
+  theme("drop", "cyber-feud", "The Drop", ChaseTheme, "Driving rock with neon on it, from the moment someone takes "
+    .. "the Shard: a synth arpeggio running under a palm-muted riff, open chords and a square-wave lead.")
+  theme("market", "cyber-feud-market", "The Market", MarketTheme, "Thrash-fast heavy metal: a pinch squeal, a "
+    .. "gallop on the low E, a tremolo riff and a twin lead over double kick.")
+  theme("overpass", "cyber-feud-overpass", "The Overpass", OverpassTheme, "Darksynth, a night drive, from the moment "
+    .. "Kilowatt's rig roars past: a rolling octave bass, a big gated snare and a detuned saw lead.")
+  theme("tower", "cyber-feud-tower", "Halcyon Tower", TowerTheme, "Industrial groove metal tuned down low. It opens "
+    .. "on the lobby's muzak until VEX cuts it off.")
+  theme("roof", "cyber-feud-roof", "The Roof", RoofTheme, "The finale, for Saye and Kilowatt: a bell over a choir, "
+    .. "Kilowatt's drop-tuned gallop and Saye's strings and ticking clock in turn, then the two together.")
+  local VexTheme = { render = RoofTheme.renderVex, duration = RoofTheme.vexDuration }
+  theme("roof-vex", "cyber-feud-roof", "The Roof: VEX", VexTheme,
+    "VEX's, from when she takes the roof until she gets away.")
+end
+
 function CyberFeud:wikiEnemies(add)
   require("src.features.cyber-feud.troops_wiki").wikiEnemies(add)
 end

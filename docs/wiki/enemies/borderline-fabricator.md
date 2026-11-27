@@ -2,7 +2,7 @@
 
 # Fabricator
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-fabricator.png" alt="Fabricator" width="240">
 

@@ -224,6 +224,29 @@ function EternalMood:serverEnemies(server, add)
 end
 
 --- The wiki's pages on the level's enemies (tools/wiki, docs/wiki.md).
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): each level's theme (THEMES), its dream once, then the loop.
+function EternalMood:wikiMusic(add)
+  local function theme(id, quest, name, Theme, about)
+    add({
+      id = id,
+      name = name,
+      quest = quest,
+      about = about,
+      render = Theme.render,
+      intro = Theme.renderIntro,
+      duration = Theme.duration(),
+    })
+  end
+  theme("fobos", "eternal-mood", "Fobos Base", FobosTheme, "Demon-shooter metal tuned way down: syncopated chugs, a "
+    .. "diving synth bass and a screaming lead. The intro is the dream, a music box and a snore, slammed shut.")
+  theme("earth", "eternal-mood-earth", "Heck on Earth", EarthTheme, "Rush hour: faster, galloping thrash with air-raid "
+    .. "sirens wailing through it and car horns in the gaps. The intro dreams of a sofa sale advert.")
+  theme("foundry", "eternal-mood-foundry", "The Foundry", FoundryTheme, "Industrial metal locked to a machine: anvils, "
+    .. "steam from the press, and a choir rising out of the floor where the factory gives way to Heck.")
+  theme("heck", "eternal-mood-heck", "Heck", HeckTheme, "The darkest of them: blast beats and slow doom on the "
+    .. "tritone, a choir, a church organ and bells, and the dream's music box coming back out of tune.")
+end
+
 function EternalMood:wikiEnemies(add)
   require("src.features.eternal-mood.horde_wiki").wikiEnemies(add)
   Mecha.wikiEnemies(add)

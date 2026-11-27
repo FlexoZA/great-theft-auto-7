@@ -2,7 +2,7 @@
 
 # Gun hauler
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-gun.png" alt="Gun hauler" width="240">
 

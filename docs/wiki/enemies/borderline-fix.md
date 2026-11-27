@@ -2,7 +2,7 @@
 
 # Medic drone
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-fix.png" alt="Medic drone" width="240">
 

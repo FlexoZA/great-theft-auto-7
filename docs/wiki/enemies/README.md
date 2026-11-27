@@ -106,7 +106,7 @@ Everyone and everything in the game that fights back, by where you meet them. Bo
 | <img src="img/eternal-mood-baron.png" width="48"> | **[The Baron of Heck](eternal-mood-baron.md)** | 4200 | The Foundry, on the stone ring round the Crucible; he wakes when you cross a bridge onto it, he sees you, or you shoot him |
 | <img src="img/eternal-mood-mattressmind.png" width="48"> | **[The Spider Mattressmind](eternal-mood-mattressmind.md)** | 5200 | Heck, on the Mattress's plateau before the Snooze Gate; it wakes when you come up onto the plateau |
 
-## borderline
+## Borderline
 
 | | Enemy | Health | Where |
 |---|---|---|---|

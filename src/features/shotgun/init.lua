@@ -265,6 +265,19 @@ function Shotgun:serverEnemies(_server, add)
   end
 end
 
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): the bluff's theme.
+function Shotgun:wikiMusic(add)
+  add({
+    id = "cliff",
+    name = "Shotgun's Bluff",
+    quest = "shotgun",
+    about = "A spaghetti-western standoff built up slowly: a lone whistle and a twangy guitar, then a gallop with "
+      .. "hooves under it, a trumpet over a choir, and the standoff itself, a bell tolling till someone draws.",
+    render = Theme.render,
+    duration = Theme.duration(),
+  })
+end
+
 --- The wiki's page on him (tools/wiki, docs/wiki.md).
 function Shotgun:wikiEnemies(add)
   local Guns = Features.byName.weapons.guns

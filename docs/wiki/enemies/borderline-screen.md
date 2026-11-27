@@ -2,7 +2,7 @@
 
 # Max's screen
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-screen.png" alt="Max's screen" width="240">
 

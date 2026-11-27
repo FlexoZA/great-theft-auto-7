@@ -371,6 +371,19 @@ function Karen:serverEnemies(_server, add)
   end
 end
 
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): her theme.
+function Karen:wikiMusic(add)
+  add({
+    id = "karen",
+    name = "Crazy Karen",
+    quest = "karen",
+    about = "A stomping boss track in D minor, a bass and guitar chug underneath and, once it gets going, a shrill "
+      .. "two-note nag on top that never lets up.",
+    render = Theme.render,
+    duration = Theme.duration(),
+  })
+end
+
 --- The wiki's page on them (tools/wiki, docs/wiki.md).
 function Karen:wikiEnemies(add)
   local SimpBrain = require("src.features.karen.simp_brain")
