@@ -10,7 +10,7 @@ Karen's hangers-on, in grey hoodies, each with a name that starts "Simpin". They
 
 | | |
 |---|---|
-| **Where** | Karen's Cul-de-sac, turning up round her while she stands |
+| **Where** | Karen's Cul-de-sac, turning up round her while she stands; and the Colosseum's first three waves |
 | **Health** | 40 |
 | **Hits** | 20 a hit, whatever the gun: 2 hits |
 | **Speed** | 70 px/s milling about, 135 chasing |

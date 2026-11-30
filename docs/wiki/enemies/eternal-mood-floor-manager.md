@@ -10,7 +10,7 @@ The UAC's shift supervisor, promoted out of his body: his brain in a glass dome 
 
 | | |
 |---|---|
-| **Where** | Fobos Base, on the Hangar's lift; he wakes when you walk into the Hangar |
+| **Where** | Fobos Base, on the Hangar's lift; he wakes when you walk into the Hangar; and the Colosseum's thirty-first wave |
 | **Rank** | Boss |
 | **Health** | 2250 |
 | **Cannon** | 600 health of its own: rounds on it wreck it, and hurt him less |

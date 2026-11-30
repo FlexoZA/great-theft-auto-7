@@ -10,7 +10,7 @@ The Static's general and Kilowatt's right hand: a long coat of cable, a Tesla co
 
 | | |
 |---|---|
-| **Where** | The Market's Noodle Square, holding the loading dock's pass code |
+| **Where** | The Market's Noodle Square, holding the loading dock's pass code; and the Colosseum's twenty-sixth wave |
 | **Rank** | Boss |
 | **Health** | 1800 |
 | **Speed** | 85 px/s, 40 winded |

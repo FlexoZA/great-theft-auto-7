@@ -10,7 +10,7 @@ A small flying disc with a magenta eye and no gun. It finds you, and Halcyon's o
 
 | | |
 |---|---|
-| **Where** | Over the Market's stalls, and in Halcyon Tower's lobby and offices |
+| **Where** | Over the Market's stalls, and in Halcyon Tower's lobby and offices; and the Colosseum's waves |
 | **Health** | 20 |
 | **Speed** | 70 px/s on its beat, 120 following somebody |
 | **Sight** | 440 px, a 70 degree cone, over the stalls |

@@ -4,6 +4,8 @@
 
 [Wiki](../README.md) / [Weapons](README.md) / Bragium Bolter
 
+<img src="img/bolter.png" alt="Bragium Bolter" width="320">
+
 The Bragium Bolter: hold fire to charge, let go for one big ball of plasma that bursts where it lands and melts armor. Charged all the way, nothing on foot walks away.
 
 **How to use it:** Drag it into a weapon slot; its number key picks it.

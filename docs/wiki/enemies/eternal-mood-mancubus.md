@@ -10,7 +10,7 @@ A huge fat demon who sat down in a recliner when the world ended and never got u
 
 | | |
 |---|---|
-| **Where** | Heck on Earth, in his recliner in front of the starport's gate; he wakes when you come up the Boulevard |
+| **Where** | Heck on Earth, in his recliner in front of the starport's gate; he wakes when you come up the Boulevard; and the Colosseum's thirty-second wave |
 | **Rank** | Boss |
 | **Health** | 3400 |
 | **Armour** | his back is the recliner: rounds that land on it do 2 times the damage |

@@ -10,7 +10,7 @@ Halcyon's director: calm, precise, a grey suit over the best hardware money can 
 
 | | |
 |---|---|
-| **Where** | The Roof, by the billboard, from the moment it wakes |
+| **Where** | The Roof, by the billboard, from the moment it wakes; and the Colosseum's twenty-seventh wave |
 | **Rank** | Boss |
 | **Health** | 2000 |
 | **Speed** | 70 px/s walking (95 in phase 2), 38 winded |

@@ -10,7 +10,7 @@ A floating red tomato with one green eye and a big mouth: the heaviest thing in 
 
 | | |
 |---|---|
-| **Where** | Heck on Earth, the Foundry and Heck, floating over roofs and lava; the Mancouchbus and the Spider Mattressmind call more |
+| **Where** | Heck on Earth, the Foundry and Heck, floating over roofs and lava; the Mancouchbus and the Spider Mattressmind call more; and the Colosseum's waves |
 | **Health** | 220 |
 | **Speed** | 70 px/s |
 | **Sight** | 700 px, over everything; once awake it hunts the nearest player within 1600 px |

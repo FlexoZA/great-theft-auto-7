@@ -4,6 +4,8 @@
 
 [Wiki](../README.md) / [Weapons](README.md) / Plasma rifle
 
+<img src="img/plasma-rifle.png" alt="plasma rifle" width="320">
+
 An assault rifle firing balls of plasma, nine a second, 45 to a magazine. Plasma melts armor: what they wear stops half as much. Fires the AK's 7.62 rounds.
 
 **How to use it:** Drag it into a weapon slot; its number key picks it.
