@@ -10,7 +10,7 @@ A big horned brute on goat legs with guns for hands, the key to the Snooze Gate 
 
 | | |
 |---|---|
-| **Where** | The Foundry, on the stone ring round the Crucible; he wakes when you cross a bridge onto it, he sees you, or you shoot him |
+| **Where** | The Foundry, on the stone ring round the Crucible; he wakes when you cross a bridge onto it, he sees you, or you shoot him; and the Colosseum's thirty-third wave |
 | **Rank** | Boss |
 | **Health** | 4200 |
 | **Speed** | 95 px/s, 45 winded |

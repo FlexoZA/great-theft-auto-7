@@ -10,7 +10,7 @@ Insects out of the sand. A swarm lies buried until you come near, then bursts up
 
 | | |
 |---|---|
-| **Where** | The Coast, buried in swarms in the sand; A-Man's briefcase calls them up in the Citadel |
+| **Where** | The Coast, buried in swarms in the sand; A-Man's briefcase calls them up in the Citadel; and the Colosseum's eighteenth and nineteenth waves |
 | **Health** | 36 |
 | **Hits** | whatever the round does: 2 pistol rounds |
 | **Speed** | 150 px/s running, 360 leaping |

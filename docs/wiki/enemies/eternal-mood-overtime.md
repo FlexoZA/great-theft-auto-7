@@ -10,7 +10,7 @@ The big man with the chaingun, who never went home. He holds his ground near his
 
 | | |
 |---|---|
-| **Where** | Fobos Base by the hangar lift, Heck on Earth's overpass and starport gate, and the Foundry |
+| **Where** | Fobos Base by the hangar lift, Heck on Earth's overpass and starport gate, and the Foundry; and the Colosseum's waves |
 | **Health** | 100 |
 | **Speed** | 35 px/s, and he never chases |
 | **Sight** | 650 px ahead, 80 degrees across (100 on edge), 180 px all round |

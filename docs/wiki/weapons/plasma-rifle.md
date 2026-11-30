@@ -32,4 +32,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - Won first: once you have picked one up, the shop sells it to you, in every tier.
-- Dropped by [Wilbur](../enemies/borderline-wlb.md) (borderline): 40 koins, a pickup, his keycard, and a plasma rifle for every player (unlocking it).
+- Dropped by [Wilbur](../enemies/borderline-wlb.md) (Borderline): 40 koins, a pickup, his keycard, and a plasma rifle for every player (unlocking it).

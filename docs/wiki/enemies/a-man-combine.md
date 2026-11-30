@@ -10,7 +10,7 @@ Masked soldiers in grey-blue armour, each with a gun picked at random. They guar
 
 | | |
 |---|---|
-| **Where** | Every map of A-Man's trail, from City 17 to the Citadel |
+| **Where** | Every map of A-Man's trail, from City 17 to the Citadel; and the Colosseum's fourteenth to sixteenth waves |
 | **Health** | 60 |
 | **Hits** | whatever the round does: 3 pistol rounds |
 | **Speed** | 48 px/s on a beat, 62 walking, 90 closing in |

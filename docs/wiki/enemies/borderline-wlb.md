@@ -2,7 +2,7 @@
 
 # Wilbur
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-wlb.png" alt="Wilbur" width="240">
 

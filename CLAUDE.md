@@ -8,7 +8,7 @@ Top-down driving game in Lua using LÖVE 11.5.
 - Test map, for trying enemies out: `love . --world <slug> --quest test-range` (`src/features/test-range`, "The test range" in `docs/features.md`)
 - Lint: `luacheck .`
 - Audit (rates the branch out of 10; GitHub runs it on every pull request into `staging` and it must pass): `make audit`, or `/audit` in Claude Code for the audit plus a code review. See `docs/audit.md`.
-- Wiki: `make wiki` writes `docs/wiki` from the game's code; `make wiki-portraits` draws missing pictures (guns, abilities, enemies). See `docs/wiki.md`.
+- Wiki: `make wiki` writes `docs/wiki` from the game's code; `make wiki-portraits` draws missing pictures (guns, abilities, enemies); `make wiki-music` records the soundtracks. See `docs/wiki.md`.
 - Format: `stylua .`
 - Package: `make build` -> `build/great-theft-auto-7.love`
 

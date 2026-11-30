@@ -11,7 +11,8 @@
 -- the Floor Manager, floor_manager.lua, standing on the lift; Earth's
 -- comes later). Heck's horde holds the way (horde.lua: the possessed at
 -- their posts, the imps in the vents and manholes, the interns' mobs). The
--- Voice's intro screen opens every level.
+-- Voice's intro screen opens every level. The Colosseum's waves bring the
+-- horde and the bosses onto its sand too (arena.lua).
 
 local Features = require("src.features")
 local RenderEternalMood = require("src.features.city-map.render_eternal_mood")
@@ -33,6 +34,7 @@ local Terminals = require("src.features.terminals")
 local Mattressmind = require("src.features.eternal-mood.mattressmind")
 local Belts = require("src.features.eternal-mood.belts")
 local Ground = require("src.features.eternal-mood.ground")
+local Arena = require("src.features.eternal-mood.arena")
 
 local EternalMood = {
   name = "eternal-mood",
@@ -212,6 +214,17 @@ function EternalMood:serverShotAt(server, x, y, radius, by, angle, damage, dtype
     or Horde.serverShotAt(server, x, y, radius, by, angle, damage, dtype)
 end
 
+--- The Colosseum's waves (colosseum/waves.lua): `count` of `kind` come in
+--- round (x, y) (arena.lua). Returns how many came.
+function EternalMood:serverArenaSend(server, kind, count, x, y)
+  return Arena.serverSend(server, kind, count, x, y)
+end
+
+--- How many of them are still up.
+function EternalMood:serverArenaLeft(server)
+  return Arena.serverLeft(server, self)
+end
+
 --- Every enemy of the level in the world right now, for the audit (tools/audit).
 function EternalMood:serverEnemies(server, add)
   FloorManager.serverEnemies(server, add)
@@ -224,6 +237,29 @@ function EternalMood:serverEnemies(server, add)
 end
 
 --- The wiki's pages on the level's enemies (tools/wiki, docs/wiki.md).
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): each level's theme (THEMES), its dream once, then the loop.
+function EternalMood:wikiMusic(add)
+  local function theme(id, quest, name, Theme, about)
+    add({
+      id = id,
+      name = name,
+      quest = quest,
+      about = about,
+      render = Theme.render,
+      intro = Theme.renderIntro,
+      duration = Theme.duration(),
+    })
+  end
+  theme("fobos", "eternal-mood", "Fobos Base", FobosTheme, "Demon-shooter metal tuned way down: syncopated chugs, a "
+    .. "diving synth bass and a screaming lead. The intro is the dream, a music box and a snore, slammed shut.")
+  theme("earth", "eternal-mood-earth", "Heck on Earth", EarthTheme, "Rush hour: faster, galloping thrash with air-raid "
+    .. "sirens wailing through it and car horns in the gaps. The intro dreams of a sofa sale advert.")
+  theme("foundry", "eternal-mood-foundry", "The Foundry", FoundryTheme, "Industrial metal locked to a machine: anvils, "
+    .. "steam from the press, and a choir rising out of the floor where the factory gives way to Heck.")
+  theme("heck", "eternal-mood-heck", "Heck", HeckTheme, "The darkest of them: blast beats and slow doom on the "
+    .. "tritone, a choir, a church organ and bells, and the dream's music box coming back out of tune.")
+end
+
 function EternalMood:wikiEnemies(add)
   require("src.features.eternal-mood.horde_wiki").wikiEnemies(add)
   Mecha.wikiEnemies(add)

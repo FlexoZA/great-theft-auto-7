@@ -2,7 +2,7 @@
 
 # Foreman BIG-B055
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-fmn.png" alt="Foreman BIG-B055" width="240">
 

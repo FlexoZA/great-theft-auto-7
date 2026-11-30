@@ -310,6 +310,7 @@ first feature whose hook returns true. `Features.reduce("hookName", value,
 | `serverAbsorbDamage(amount, server, victim, type)` | weapons asks, through `Features.reduce` | A body is about to take `amount` of damage type `type`; answer what is left of it. Armor takes its share off the top and returns the rest; the hit still counts for everyone listening even when nothing gets through. |
 | `serverEnemies(server, add)` | the audit asks (`tools/audit`, `docs/audit.md`) | Call `add({ id, kind, x, y, hp, radius, immune, flying, fixed })` for every enemy of yours in the world right now: `id` its own table (the same while it lives), `kind` a stable `"<feature>/<what>"`, `hp` what it can still take (a shield included; nil if one hit kills it), `immune` while nothing can hurt it (a stage it can't be hit in, buried, blinking), `flying` when it may be over walls, `fixed` when it never moves (a turret: the shield wall leaves it where it is). The audit aims every gun and ability at each kind and looks for enemies stuck in walls by it, so **every feature that answers `serverShotAt` for an enemy answers this too** (the audit flags one that doesn't). Bots in `server.players` are not listed. On the host, weapons' Show hitboxes (F3) draws a circle of `radius` round each. |
 | `wikiEnemies(add)` | the wiki (`tools/wiki`, `make wiki`, docs/wiki.md) and the audit ask | Call `add({ kind, name, where, about, ... })` once per enemy of yours for its page in `docs/wiki/enemies`, every number formatted in from your own constants (never a literal), so the page stays right when they change. Added by the feature that draws the enemy (the portrait is drawn with its draw hooks). The fields are in docs/wiki.md; police is the worked example. An enemy that drops a gun or an ability lists it in `dropsItems`, so that item's page says who drops it. **Every feature that answers `serverEnemies` answers this too** (the audit flags an enemy met with no page, and a page out of date). |
+| `wikiMusic(add)` | the wiki (`tools/wiki`, `make wiki`, `make wiki-music`, docs/wiki.md) asks | Call `add({ id, name, quest, about, render, intro, duration })` once per theme of yours for the Soundtracks page in `docs/wiki/music`: `render` (and `intro`, if it plays one first) the functions that synthesise it, `duration` the loop's seconds from the theme itself. The fields are in docs/wiki.md. **Every feature that plays a theme answers this**; `make wiki-music` records it. |
 | `serverWalkers(server, add)` | bots asks, every host tick | Call `add(x, y)` for each person of yours on foot, and cars on patrol stop for them. Pedestrians and police (officers) answer it; players out of their cars are added by bots itself. |
 | `drawNightLights(client, camera, glow)` | night, every frame on a map marked `night` | World space, additive, while the night feature draws its light map: whatever you draw here lights the dark. `glow(x, y, r, color, a)` puts a soft round light at (x, y). Quests lights its stars this way; the map's own lights (`map.lights`), cars and walkers are lit already. |
 | `menuOpen(client)` | weapons and abilities ask | Answer true while a menu of yours has the number keys, and weapons leaves the gun alone and abilities cast nothing. The gym's upgrade panel, the building menu, the inventory screen, the cheat list (F2) and the controls overview (F1) answer it. |
@@ -422,6 +423,43 @@ couple of small conventions rather than requiring each other:
   wallet and nothing at all if it was empty, so fill in `victim` for
   anything a player was driving. Ignore kinds you don't care about; new
   kinds may appear.
+- `feature:serverArenaSend(server, kind, count, x, y)` and
+  `feature:serverArenaLeft(server, kind)`: the Colosseum's waves
+  (`src/features/colosseum/waves.lua`, `Waves.LIST`) fight every enemy in
+  the game in order. A wave names your feature and a `kind` of yours; the
+  first call puts `count` of them down round (x, y), hunting everyone on the
+  sand however far off, and returns how many came; the second says how many
+  are still up (0 clears the wave). Everything else about them stays yours:
+  brains, look, `serverShotAt`, `serverEnemies`, drops. Karen's simps are
+  the first three waves (`karen`, kind "simp") and Karen the fourth (kind
+  "karen"); Bigfoot's squirrels the next three and Bigfoot the eighth,
+  through the events feature (kinds "squirrels" and "bigfoot": his city
+  event's module, run on the sand); D-Day's riflemen the next three and
+  Major Looz'er the twelfth (`d-day`, kinds "soldier" and "major", mortars
+  falling all the while); Shotgun the thirteenth (`shotgun`, kind "boss":
+  his brain is handed the arena dressed as his bluff); the Combine the next
+  three (`a-man`, kind "combine": a bare level on the sand) and the
+  Hunter-Chopper the seventeenth (`hunter-chopper`, kind "chopper"). A
+  wave's `also` counts the help a boss calls in as part of it (the
+  chopper's soldiers, and the Hunters out of A-Man's case: `hunters`
+  answers `serverArenaLeft`); antlions the next two and the Antlion Guard
+  the twentieth (`antlions`, kinds "antlion" and "guard"; the rollermines
+  its chopper drops count, `rollermines` answering `serverArenaLeft`);
+  the Poison Zombie the twenty-first (`poison-zombie`, kind "zombie", his
+  crabs in his count) and A-Man the twenty-second (`a-man`, kind "a-man":
+  the Citadel's finale on the sand, whatever comes out of his case in his
+  wave's `also`); Cyber Feud's factions the next three (`cyber-feud`, kinds
+  "static", "halcyon" and "feud": a bare level of troops.lua's on the sand,
+  each pack with its specials; rippers and watcher drones gained a
+  `serverJoin` for it), then General Volt and Saye & Kilowatt (kinds "volt"
+  and "duo", cyber-feud/arena.lua). Add your enemy to the list and answer
+  both to put it in the arena. An enemy drawn only on its own maps must be
+  drawn on the sand too (cyber-feud's `inArena`). Eternal Mood's horde
+  comes next (`eternal-mood`, kinds "possessed", "imps" and "demons":
+  eternal-mood/arena.lua, horde.lua's `serverCall` on a bare horde), then
+  its four bosses in order (kinds "floor-manager", "mancubus", "baron" and
+  "mattressmind", each off a spec as its map's `horde.boss`, the sand for
+  every box in it, `arena` set).
 - `feature:serverShotAt(server, x, y, radius, by, angle, damage, type)`: a bullet is
   passing through this point on the host. Kill whatever of your own is
   standing within `radius` of it and return true, and the shot stops there;

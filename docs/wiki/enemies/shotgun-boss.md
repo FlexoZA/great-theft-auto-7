@@ -10,7 +10,7 @@ A sniper who hates debating and hates his rifle almost as much. He shoots down f
 
 | | |
 |---|---|
-| **Where** | Shotgun's Bluff, on the plateau above the meadow |
+| **Where** | Shotgun's Bluff, on the plateau above the meadow; and the Colosseum's thirteenth wave |
 | **Rank** | Boss |
 | **Health** | 1600 |
 | **Hits** | whatever the round does: 8 sniper rounds or 80 pistol rounds |

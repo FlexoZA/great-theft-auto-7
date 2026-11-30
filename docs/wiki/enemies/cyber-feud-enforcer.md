@@ -10,7 +10,7 @@ Halcyon's riot police: darker grey armour behind a riot shield with a magenta ed
 
 | | |
 |---|---|
-| **Where** | The Market's south gates, in front of the Overpass's roadblocks, Halcyon Tower's guard and executive floors, and the Roof with the dropship |
+| **Where** | The Market's south gates, in front of the Overpass's roadblocks, Halcyon Tower's guard and executive floors, and the Roof with the dropship; and the Colosseum's waves |
 | **Health** | 120 |
 | **Armour** | A riot shield: stops every round within 70 degrees of straight on (blasts and fire go through) |
 | **Speed** | 34 px/s stepping up, 46 going back; turns at 1.3 rad/s |

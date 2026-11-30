@@ -5,7 +5,7 @@ SOURCES := main.lua conf.lua CHANGELOG.md src lib assets
 WORLD   ?= world
 IMAGE   ?= gta7-server
 
-.PHONY: run server check audit wiki wiki-portraits fmt build docker clean
+.PHONY: run server check audit wiki wiki-portraits wiki-music fmt build docker clean
 
 run:            ## Run the game
 	$(LOVE) .
@@ -27,6 +27,10 @@ wiki-portraits: ## Draw the wiki's missing pictures: guns, abilities, enemies (W
 	ln -s ../../tools/wiki/portraits/main.lua ../../tools/wiki/portraits/conf.lua ../../src ../../lib ../../assets \
 		$(BUILD)/wiki-love/
 	$(LOVE) $(BUILD)/wiki-love
+	luajit tools/wiki/run.lua
+
+wiki-music:     ## Record the wiki's soundtracks in docs/wiki/music, the themes that changed (WIKI_ALL=1 for all)
+	luajit tools/wiki/record.lua $(if $(WIKI_ALL),--all)
 	luajit tools/wiki/run.lua
 
 fmt:            ## Format with stylua (if installed)

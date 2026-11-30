@@ -84,6 +84,9 @@
 -- the cliff and the drop, the sky round the Bunker; a tunnel or a road out
 -- carries on past the edge. City-map draws that itself (drawPastEdges).
 --
+-- The Colosseum's arena is ringed by its stands, full and cheering, up to
+-- the outer wall: the colosseum feature draws them (`drawStands`).
+--
 -- Shoeman's school of survival (tutorial.lua): Shoeman's Road between
 -- railway embankments, the school south of it and woods north; the Park
 -- in a town of terraced streets; the Scrap Yard on an industrial estate.
@@ -1302,6 +1305,11 @@ local DRAW = {
   citadel = function(map, camera)
     local left, top, right, bottom = view(camera)
     CitadelAbyss.draw(map, left, top, right, bottom, clock)
+  end,  colosseum = function(map, camera) -- the stands round the arena: the colosseum feature's
+    local colosseum = Features.byName.colosseum
+    if colosseum then
+      colosseum:drawStands(map, camera, view(camera))
+    end
   end,
 }
 for _, name in ipairs({ "wreck", "landing", "pit", "prosperity", "refinery", "assembly", "cuts", "bunker" }) do

@@ -57,6 +57,12 @@ local function noise()
 end
 Synth.noise = noise
 
+--- Start the noise over, so what is rendered next comes out the same whatever
+--- was rendered before it (the wiki's recordings, tools/wiki/music.lua).
+function Synth.reseed()
+  seed = 12345
+end
+
 -- Oscillators -----------------------------------------------------------------
 
 local TWO_PI = 2 * math.pi

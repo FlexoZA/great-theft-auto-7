@@ -10,7 +10,7 @@ The swarm's great armoured beast. It digs up out of the sand once everything in 
 
 | | |
 |---|---|
-| **Where** | The Coast's point, up out of the sand once the last section is cleared |
+| **Where** | The Coast's point, up out of the sand once the last section is cleared; and the Colosseum's twentieth wave |
 | **Rank** | Boss |
 | **Health** | 2400 |
 | **Hits** | whatever the round does: 120 pistol rounds |
