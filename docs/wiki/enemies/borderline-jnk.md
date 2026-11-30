@@ -2,7 +2,7 @@
 
 # Junk hauler
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-jnk.png" alt="Junk hauler" width="240">
 

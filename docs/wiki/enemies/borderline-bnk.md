@@ -2,7 +2,7 @@
 
 # BNK-9
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-bnk.png" alt="BNK-9" width="240">
 

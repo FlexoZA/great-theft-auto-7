@@ -81,6 +81,8 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
   interns (12), and Heck's heavies (14: Cacodaemons, a Dread Knight and a Mecha Zombie); then Heck's four bosses
   in order: the Floor Manager, the Mancouchbus, the Baron of Heck and the Spider Mattressmind. Each wave cleared
   drops a pile of koins in the middle. More waves are coming.
+- The wiki has a Soundtracks page: every theme in the game (the menu's two and each quest map's), where it plays,
+  how long it runs, and a recording to listen to, intros included.
 
 ### Changed
 - The top-left corner is tidier: only the FPS counter is left. The speed, kills and roadkill readouts and the key
@@ -90,6 +92,9 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
   freeze); Shoeman's lessons will hand them over. Players already in a world keep what they have, and someone
   new joining a world whose tutorial is done gets the pistol and Open Borders straight away. Someone with empty
   hands walks with their arms at their sides instead of holding out a gun, on every player's screen.
+
+### Fixed
+- Borderline's enemies are listed under "Borderline" in the wiki's enemy index.
 
 ## [0.44.1] - 2026-11-01
 

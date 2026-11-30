@@ -34,4 +34,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - Won first: once you have picked one up, the shop sells it to you, in every tier.
-- Dropped by [BNK-9](../enemies/borderline-bnk.md) (borderline): 80 koins, a pickup, and a Bragium Bolter for every player (unlocking it).
+- Dropped by [BNK-9](../enemies/borderline-bnk.md) (Borderline): 80 koins, a pickup, and a Bragium Bolter for every player (unlocking it).

@@ -10,7 +10,7 @@ The forest's Bigfoot loose in the streets. He goes for the nearest player, or th
 
 | | |
 |---|---|
-| **Where** | The city, as an event once the job "The truth is out there (in the woods)" is done: he comes out onto a road away from everyone |
+| **Where** | The city, as an event once the job "The truth is out there (in the woods)" is done: he comes out onto a road away from everyone; and the Colosseum's eighth wave |
 | **Rank** | Boss |
 | **Health** | 2500 |
 | **Hits** | 20 a hit, whatever hits him: 125 hits bring him down |

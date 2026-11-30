@@ -2,7 +2,7 @@
 
 # Kamikaze hauler
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-exp.png" alt="Kamikaze hauler" width="240">
 

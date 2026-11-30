@@ -10,7 +10,7 @@ A man swollen and hunched under a poison headcrab, with more of them riding on h
 
 | | |
 |---|---|
-| **Where** | The Winding Road, waiting on the pass at the top |
+| **Where** | The Winding Road, waiting on the pass at the top; and the Colosseum's twenty-first wave |
 | **Rank** | Boss |
 | **Health** | 1800 |
 | **Hits** | whatever the round does: 90 pistol rounds |

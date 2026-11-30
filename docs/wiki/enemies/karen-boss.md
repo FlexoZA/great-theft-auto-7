@@ -10,7 +10,7 @@ The first boss. She stands in her turning circle ranting about nothing, and the 
 
 | | |
 |---|---|
-| **Where** | Karen's Cul-de-sac, in the turning circle at the end of her street |
+| **Where** | Karen's Cul-de-sac, in the turning circle at the end of her street; and the Colosseum's fourth wave |
 | **Rank** | Boss |
 | **Health** | 1500 |
 | **Hits** | 20 a hit, whatever the gun: 75 hits |

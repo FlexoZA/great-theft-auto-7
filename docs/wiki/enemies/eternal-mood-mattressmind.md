@@ -10,7 +10,7 @@ A giant brain on four mechanical spider legs with a chaingun under its chin, sta
 
 | | |
 |---|---|
-| **Where** | Heck, on the Mattress's plateau before the Snooze Gate; it wakes when you come up onto the plateau |
+| **Where** | Heck, on the Mattress's plateau before the Snooze Gate; it wakes when you come up onto the plateau; and the Colosseum's thirty-fourth wave |
 | **Rank** | Boss |
 | **Health** | 5200 |
 | **Armour** | the mattress: a round from in front does only 30% of its damage |

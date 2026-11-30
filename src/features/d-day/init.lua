@@ -599,6 +599,19 @@ function Dday:serverEnemies(_server, add)
   end
 end
 
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): the beach's march.
+function Dday:wikiMusic(add)
+  add({
+    id = "beach",
+    name = "D-Day landing",
+    quest = "d-day",
+    about = "A march: field snares calling everyone to the boats, timpani and a brass fanfare, a dark middle under "
+      .. "the guns, and the fanfare once more for the hill.",
+    render = Theme.render,
+    duration = Theme.duration(),
+  })
+end
+
 --- The wiki's page on them (tools/wiki, docs/wiki.md).
 function Dday:wikiEnemies(add)
   local Guns = Features.byName.weapons.guns
