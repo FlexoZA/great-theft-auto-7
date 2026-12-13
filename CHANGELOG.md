@@ -28,6 +28,9 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 - Bosses' ability drops are one for every player now (was one, for whoever got there first): Bigfoot's bigfoot
   leap, Shotgun's chicken, the Runner's second wind, the Tripod's heat ray and A-Man's teleport, in the city and
   on his trail.
+- Koins are shared: whoever drives or walks over a koin, every player in the game gets one (was only whoever got
+  there first), so everyone's wallet grows at the same rate. Spending and losing koins (a wreck, a death) are still
+  your own.
 
 ## [0.45.0] - 2026-12-13
 
