@@ -85,6 +85,7 @@ Guard.screamEvery = 7 -- seconds after one before the next
 Guard.kiteFar = 250 -- px a medkit must still be off for it to rear up and scream on its way there
 Guard.kiteCharge = 0.6 -- rad off the line to its medkit a charge may go, kiting
 Guard.drops = 60 -- koins it spills
+Guard.ability = "ability-leap" -- and a leap for every player, the way it bursts up out of the sand
 -- Who it calls in, once each, as its health falls to `at` of the most it
 -- had: a Hunter-Chopper (the hunter-chopper feature's `serverFlyover`) in
 -- low from behind whoever it is after, `from` px back from them on the line
@@ -322,6 +323,7 @@ local function down(server, by, angle)
   if money and money.drop then
     money:drop(server, g.x, g.y, Guard.drops)
   end
+  Bosses.dropReward(server, Guard.ability, g.x, g.y, 80)
   Features.call("serverKill", server, { kind = "boss", x = g.x, y = g.y, by = by, angle = angle })
   local quests = Features.byName.quests
   if quests and quests.serverComplete then
@@ -414,7 +416,8 @@ function Guard.wikiEnemies(add)
       "Get out of the cone while it rears up.",
       "A freeze holds it, but only for half as long.",
     },
-    drops = ("%g koins"):format(Guard.drops),
+    drops = ("%g koins, and a leap for every player"):format(Guard.drops),
+    dropsItems = { Guard.ability }, -- the leap's wiki page links back here (tools/wiki/items.lua)
   })
 end
 

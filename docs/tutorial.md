@@ -589,8 +589,10 @@ a history.
   Checked in a scripted run (`--quest tutorial-2` on a fresh world): spots
   all open, nothing solid in the ring, walking works, standing at the way
   on finishes the level; screenshots of the start, Shoeman, the gate, the
-  pond and a corner look right. The minimap shows the park as plain grey,
-  like the road.
+  pond and a corner look right. The minimap shows the park's lawn, paths,
+  chalk ring, pond and trees (its `mapFloor` and `mapMarks`), and the
+  scrap yard's dirt, pad, office, crusher, wrecks, tyres and burrows; the
+  tutorial answers `minimapObjectives` with the way on once it opens.
 - Traffic (stage 4 box 2): `src/features/tutorial/traffic.lua`, host
   only. `Traffic.serverStep(server, map)` from init.lua's `serverStep`
   with `road()` (the city-map's map while `level.quest == "tutorial-1"`

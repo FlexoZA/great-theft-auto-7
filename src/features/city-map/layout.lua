@@ -60,6 +60,7 @@ local EternalMood = require("src.features.city-map.eternal_mood")
 local Borderline = require("src.features.city-map.borderline")
 local Arena = require("src.features.city-map.arena")
 local TutorialMaps = require("src.features.city-map.tutorial_maps")
+local MapPaint = require("src.features.city-map.map_paint")
 
 local Layout = {}
 
@@ -379,6 +380,8 @@ local function buildCuldesac(map, rng)
     map.spawns[#map.spawns + 1] = { x = ccx - 158, y = y, angle = 0 }
     map.spawns[#map.spawns + 1] = { x = ccx + 158, y = y, angle = math.pi }
   end
+
+  MapPaint.culdesac(map, ccx, ccy)
 end
 
 --- Distance from (x, y) to the segment a-b.
@@ -483,6 +486,8 @@ local function buildForest(map, rng)
     map.spawns[#map.spawns + 1] = { x = map.cx - 200, y = y, angle = 0 }
     map.spawns[#map.spawns + 1] = { x = map.cx + 200, y = y, angle = math.pi }
   end
+
+  MapPaint.forest(map, hw, hh)
 end
 
 --- A landing beach under a defended hill, in bands from the bottom (south)
@@ -640,6 +645,8 @@ local function buildBeach(map, rng)
       map.spawns[#map.spawns + 1] = { x = sign * x, y = surf.y0 + 0.9 * T + (i % 2) * 40, angle = -math.pi / 2 }
     end
   end
+
+  MapPaint.beach(map, left, right)
 end
 
 -- The way across the cliff's meadow, spawn to ramp, as fractions of the
@@ -813,6 +820,8 @@ local function buildCliff(map, rng)
     map.spawns[#map.spawns + 1] = { x = sx, y = bottom - 5.3 * T, angle = -math.pi / 2 }
     map.spawns[#map.spawns + 1] = { x = sx + 40, y = bottom - 6.7 * T, angle = -math.pi / 2 }
   end
+
+  MapPaint.cliff(map, left, right, top, cliffY)
 end
 
 -- City 17's grim roofs: concrete, tar, rust and faded ochre.

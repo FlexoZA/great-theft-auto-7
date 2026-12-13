@@ -50,12 +50,15 @@ fight, the end; and the chatter: Max's taunts, a bigger one promised
 for every big kill, both of them on a player going down, Yappy cheering now and then).
 A gold chevron bounces over what the objective line is after (`marker.lua`):
 every terminal still to hack, then the way on until the level is done,
-with a ring pinging round it on the minimap and the big map. The minimap
+with a ring pinging round it on the minimap and the big map (Borderline
+answers `minimapObjectives`; the minimap draws the rings, as on every
+job's map). The minimap
 shows each map's layout: its floor in the map's colour
 (`Borderline.MAP_FLOOR`) and the big things on it in theirs
 (`Borderline.MAP_COLORS`: sheds, the train, pits, containers, factories,
 the river), and its areas (`map.zones`): a dashed line between each, its
-name, the one you're in tinted gold. Yappy is a voice so far, not on the map. Liar's Landing's ferry lift is held while Yappy hacks it
+name, the one you're in tinted gold (the minimap's own, on every job's
+map: `minimap/marks.lua`). Yappy is a voice so far, not on the map. Liar's Landing's ferry lift is held while Yappy hacks it
 (`hold.lua`, below). All five bosses are in (`boss_list.lua`): the Knuckle
 Scrapper on the Frozen Wreck (`scrapper.lua`, `knk_brain.lua`), Wilbur on
 the Bragium Pit (`wilbur.lua`, `wlb_brain.lua`), the Smelter on the

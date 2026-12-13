@@ -1909,9 +1909,63 @@ function EternalMood.builds(kind)
   return EternalMood.builders[kind] ~= nil
 end
 
+-- The minimap. Each map's floor (`mapFloor`), and what lies past its walls: the moon round Fobos, tarmac round the
+-- Foundry's shed, lava round Heck's rock; Earth's buildings as their roofs. Then a colour for each kind of
+-- cover that stands in the way, and for the flat ones that matter (belts, lifts, the portal, the bridges).
+EternalMood.MAP_FLOORS = {
+  fobos = { 0.44, 0.46, 0.50 }, earth = { 0.40, 0.37, 0.34 }, foundry = { 0.40, 0.38, 0.35 },
+  heck = { 0.40, 0.24, 0.19 },
+}
+EternalMood.MAP_OUTSIDE = { fobos = { 0.30, 0.30, 0.32 }, foundry = { 0.22, 0.22, 0.24 }, heck = "molten" }
+EternalMood.MAP_ROOF = { 0.27, 0.24, 0.23 }
+local STEEL, WOOD, GOLD, BONE = { 0.36, 0.40, 0.44 }, { 0.44, 0.36, 0.28 }, { 0.86, 0.70, 0.22 }, { 0.84, 0.80, 0.68 }
+EternalMood.MAP_COLORS = {
+  slab = { 0.52, 0.56, 0.60 }, tank = { 0.30, 0.62, 0.40 }, console = { 0.25, 0.55, 0.72 }, desk = WOOD,
+  cabinet = STEEL, cooler = STEEL, reactor = { 0.30, 0.78, 0.50 }, pipe = { 0.50, 0.50, 0.52 }, crate = WOOD,
+  crane = { 0.80, 0.62, 0.18 }, loader = { 0.80, 0.62, 0.18 }, lift = GOLD, bunk = STEEL, table = WOOD,
+  counter = WOOD, lockers = STEEL, catwalk = { 0.48, 0.50, 0.52 }, rack = STEEL, workbench = WOOD,
+  toolchest = { 0.70, 0.20, 0.18 }, shuttle = { 0.62, 0.64, 0.68 }, gate = GOLD, deck = { 0.48, 0.50, 0.52 },
+  vending = { 0.25, 0.55, 0.72 }, hazmat = { 0.80, 0.70, 0.20 }, barricade = { 0.56, 0.55, 0.50 },
+  sandbags = { 0.62, 0.55, 0.38 }, rubble = { 0.42, 0.40, 0.38 }, booth = STEEL, copier = STEEL,
+  vat = "molten", crucible = "molten", lava = "molten", belt = { 0.20, 0.20, 0.22 }, portal = { 0.85, 0.20, 0.14 },
+  gateway = { 0.85, 0.20, 0.14 }, bridge = { 0.48, 0.44, 0.40 }, bonebridge = BONE, spire = BONE, altar = BONE,
+  snoozegate = GOLD, pizzabox = { 0.80, 0.62, 0.36 }, crater = { 0.20, 0.12, 0.10 }, tree = { 0.20, 0.32, 0.18 },
+}
+
+--- The minimap's colours on `map` (EternalMood.build's last step).
+local function mapColors(map)
+  local function paint(c)
+    return c == "molten" and { EternalMood.MOLTEN[1] * 0.85, EternalMood.MOLTEN[2] * 0.85, EternalMood.MOLTEN[3] } or c
+  end
+  map.mapFloor = EternalMood.MAP_FLOORS[map.kind]
+  local marks = {}
+  map.mapMarks = marks
+  local out, b = EternalMood.MAP_OUTSIDE[map.kind], map.base
+  if out and b then -- four boxes round the base's walls
+    local L, Tp, R, B = map.left, map.top, map.left + map.w, map.top + map.h
+    for _, r in ipairs({ { L, Tp, R - L, b.y - Tp }, { L, b.y + b.h, R - L, B - b.y - b.h },
+      { L, b.y, b.x - L, b.h }, { b.x + b.w, b.y, R - b.x - b.w, b.h } }) do
+      marks[#marks + 1] = { color = paint(out), x = r[1], y = r[2], w = r[3], h = r[4] }
+    end
+  end
+  for _, l in ipairs(map.outside == "abyss" and map.lows or {}) do -- Heck's lava sea
+    marks[#marks + 1] = { color = paint("molten"), x = l.x, y = l.y, w = l.w, h = l.h }
+  end
+  for _, r in ipairs(map.roofs or {}) do
+    marks[#marks + 1] = { color = EternalMood.MAP_ROOF, x = r.x, y = r.y, w = r.w, h = r.h }
+  end
+  for _, o in ipairs(map.cover) do
+    local c = EternalMood.MAP_COLORS[o.kind]
+    if c then
+      o.mapColor = paint(c)
+    end
+  end
+end
+
 --- Build map `map.kind` into `map` (Layout.generate's, with tiles still empty). `T` is the tile size.
 function EternalMood.build(map, rng, T)
   EternalMood.builders[map.kind](map, rng, T)
+  mapColors(map)
 end
 
 return EternalMood

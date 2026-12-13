@@ -33,7 +33,6 @@
 -- Refinery's Smelter, smelter.lua) keeps it shut until the boss is down.
 
 local Features = require("src.features")
-local UI = require("src.ui")
 local Army = require("src.features.borderline.army")
 local Tale = require("src.features.borderline.tale")
 local Works = require("src.features.borderline.works")
@@ -441,49 +440,18 @@ function Borderline:drawNightLights(_client, _camera, glow)
   Marker.drawNightLights(objectives(), glow)
 end
 
---- The map's areas on the minimap and the big map (`w` px wide): a dashed
---- line where one meets the next, each one's name in it, the one I am in
---- tinted gold.
-local function drawAreas(client, map, toMap, w)
-  local _, myY = client:myPose()
-  local font = w > 300 and UI.fonts.body or UI.fonts.small
-  love.graphics.setFont(font)
-  for _, z in ipairs(map.zones or {}) do
-    local x0, y0 = toMap(z.x0, z.y0)
-    local x1, y1 = toMap(z.x1, z.y1)
-    local mine = myY and myY >= z.y0 and myY < z.y1
-    if mine then
-      love.graphics.setColor(1, 0.84, 0.32, 0.12)
-      love.graphics.rectangle("fill", x0, y0, x1 - x0, y1 - y0)
-    end
-    if z.y0 > map.top then
-      love.graphics.setColor(1, 1, 1, 0.6)
-      for x = x0, x1, 10 do
-        love.graphics.rectangle("fill", x, y0 - 0.5, 6, 1.5)
-      end
-    end
-    local name = z.name:upper()
-    love.graphics.setColor(0, 0, 0, 0.75)
-    love.graphics.print(name, x0 + 5, y0 + 4)
-    if mine then
-      love.graphics.setColor(1, 0.84, 0.32)
-    else
-      love.graphics.setColor(1, 1, 1, 0.85)
-    end
-    love.graphics.print(name, x0 + 4, y0 + 3)
+--- The objectives' rings on the minimap and the big map (the quests
+--- feature draws them, minimap/marks.lua): the line's own, on its levels.
+function Borderline:minimapObjectives(_client, map)
+  if Tale.onLevel(map) then
+    return objectives()
   end
-  love.graphics.setColor(1, 1, 1)
 end
 
---- On the minimap and the big map: the map's areas, and the marker's ring
---- round each objective.
-function Borderline:drawOnMinimap(client, toMap, w)
-  local map = cityMap()
-  if Tale.onLevel(map) then
-    drawAreas(client, map, toMap, w)
-  end
-  Bridges.drawOnMinimap(map, toMap)
-  Marker.drawOnMinimap(objectives(), toMap)
+--- On the minimap and the big map: the drawbridges, down or raised (the
+--- minimap draws the map's areas itself).
+function Borderline:drawOnMinimap(_client, toMap)
+  Bridges.drawOnMinimap(cityMap(), toMap)
 end
 
 function Borderline:footstepWalkers()

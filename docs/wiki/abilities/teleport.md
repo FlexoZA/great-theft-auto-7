@@ -29,5 +29,5 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - Never in the shop: only won.
-- Dropped by [A-Man (city event)](../enemies/a-man-event.md) (The city): 50 koins, and his teleport in a random tier (legendary 3 times in a hundred).
-- Dropped by [A-Man](../enemies/a-man-finale.md) (A-Man): 150 koins and his teleport ability, uncommon or better.
+- Dropped by [A-Man (city event)](../enemies/a-man-event.md) (The city): 50 koins, and his teleport for every player in a random tier (legendary 3 times in a hundred).
+- Dropped by [A-Man](../enemies/a-man-finale.md) (A-Man): 150 koins and his teleport ability for every player, uncommon or better.

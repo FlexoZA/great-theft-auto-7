@@ -110,6 +110,7 @@ Hunt.slamRadius = 125
 Hunt.slamDamage = 30
 Hunt.bulletDamage = 20 -- what one round takes off him (matches the pistol)
 Hunt.drops = 40 -- koins he spills
+Hunt.ability = "ability-bigleap@legendary" -- and his leap for every player, as in the city (events/bigfoot.lua)
 
 Hunt.introTime = 12 -- seconds the title screen stays up unless a key is pressed
 Hunt.sayTime = 3.2 -- seconds a line hangs over his head
@@ -588,6 +589,7 @@ function Hunt:hurtFoot(server, amount, by, angle)
   if money and money.drop then
     money:drop(server, x, y, self.drops)
   end
+  Bosses.dropReward(server, self.ability, x, y, 70)
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   local quests = Features.byName.quests
   if quests and quests.serverComplete then
@@ -713,7 +715,8 @@ function Hunt:wikiEnemies(add)
       "Sprinting outruns him.",
       "A freeze holds him still, and a stink sends him off.",
     },
-    drops = ("%g koins"):format(self.drops),
+    drops = ("%g koins, and a legendary bigfoot leap for every player"):format(self.drops),
+    dropsItems = { self.ability }, -- the bigfoot leap's wiki page links back here (tools/wiki/items.lua)
   })
   add({
     kind = "alien-hunt/squirrel",

@@ -552,6 +552,22 @@ function Tutorial:drawBelowCars()
   love.graphics.setColor(1, 1, 1)
 end
 
+--- The minimap's gold ring (the quests feature asks, minimap/marks.lua):
+--- the way on, once the objectives open it and until it is reached; nothing
+--- before that, nor on level 5, which has nowhere to walk to.
+function Tutorial:minimapObjectives(_client, _map)
+  local quests = Features.byName.quests
+  local active = quests and quests.active
+  if not (active and levelOf[active]) then
+    return nil
+  end
+  local exit = self.EXITS[active]
+  if exit.now or quests.done == active or not Objectives.open(active) then
+    return {}
+  end
+  return { { x = exit.x, y = exit.y } }
+end
+
 --- Weapons asks which cars go without a health bar: on level 1's road
 --- every car is traffic (players' own are stowed on a walked map), and
 --- the bars would show over the tunnel roofs.

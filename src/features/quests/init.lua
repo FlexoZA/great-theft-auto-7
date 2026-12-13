@@ -1480,18 +1480,69 @@ function Quests:drawNightLights(_client, _camera, glow)
   end
 end
 
---- The Jobs building on the minimap: a gold star, so it can be found.
+--- A star on the minimap at world (x, y), in `color` (gold when nil).
+local function mapStar(toMap, x, y, color)
+  local mx, my = toMap(x, y)
+  local c = color or { 1, 0.85, 0.3 }
+  love.graphics.setColor(0, 0, 0, 0.8)
+  fillStar(mx, my, 7)
+  love.graphics.setColor(c[1], c[2], c[3])
+  fillStar(mx, my, 5.5)
+  love.graphics.setColor(1, 1, 1)
+end
+
+--- Where the job under way wants you on its map now, for the minimap's
+--- gold rings (it asks, through Features.byName): whatever features answer `minimapObjectives(client, map)`
+--- with (a list, maybe empty: Borderline's, the tutorial's), or else the
+--- exit's terminals still waiting, the map's own `map.objectives` (Karen's
+--- turning circle, the forest's lair, the beach's flag, the bluff's ramp),
+--- or its way on (`map.exitX, exitY`). Nothing once the job is done: its
+--- EXIT star says where then.
+function Quests:minimapObjectiveList(client, map)
+  local answers = Features.gather("minimapObjectives", client, map)
+  if next(answers) then
+    local list = {}
+    for _, f in ipairs(Features.list) do
+      for _, o in ipairs(answers[f.name] or {}) do
+        list[#list + 1] = o
+      end
+    end
+    return list
+  end
+  if not self.active or self.done == self.active then
+    return {}
+  end
+  local terminals = Features.byName.terminals
+  local waiting = terminals and terminals.waiting and terminals.waiting() or {}
+  if #waiting > 0 then
+    return waiting
+  end
+  if map.objectives then
+    return map.objectives
+  end
+  return map.exitX and { { x = map.exitX, y = map.exitY } } or {}
+end
+
+--- On the minimap and the big map: in the city, the Jobs building, a gold
+--- star; on a job's map, the stars standing on it (HOME, EXIT), each in its
+--- colour.
 function Quests:drawOnMinimap(_client, toMap)
   local jobs = self:jobs()
-  if not jobs then
+  if jobs then
+    mapStar(toMap, jobs.x + jobs.w / 2, jobs.y + jobs.h / 2)
+  end
+  local city = cityMap()
+  if not city or city.current == city.DEFAULT then
     return
   end
-  local x, y = toMap(jobs.x + jobs.w / 2, jobs.y + jobs.h / 2)
-  love.graphics.setColor(0, 0, 0, 0.8)
-  fillStar(x, y, 7)
-  love.graphics.setColor(1, 0.85, 0.3)
-  fillStar(x, y, 5.5)
-  love.graphics.setColor(1, 1, 1)
+  for _, quest in ipairs(self.list) do
+    if quest.onMap == city.current and Quests.unlocked(quest, Quests.finished) then
+      mapStar(toMap, quest.x, quest.y, quest.color)
+    end
+  end
+  if self.exit and self.exit.onMap == city.current then
+    mapStar(toMap, self.exit.x, self.exit.y, self.exit.color)
+  end
 end
 
 function Quests:drawStar(quest)

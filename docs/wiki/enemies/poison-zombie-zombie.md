@@ -16,7 +16,7 @@ A man swollen and hunched under a poison headcrab, with more of them riding on h
 | **Hits** | whatever the round does: 90 pistol rounds |
 | **Speed** | 58 px/s shuffling, 115 lurching, 40 winded |
 | **Sight** | wakes when you come within 750 px, goes after you from 1400 px |
-| **Drops** | 50 koins |
+| **Drops** | 50 koins, and a panic fart for every player ([panic fart](../abilities/fart.md)) |
 
 ## Weapons
 
