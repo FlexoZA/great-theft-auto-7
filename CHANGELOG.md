@@ -14,6 +14,11 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-13
+
+Every boss now drops an ability for every player, koins are shared by everyone in the game, and every job's map
+reads like Borderline's: its areas named, where to go next ringed in gold, and the ground in its colours.
+
 ### Added
 - Every ability can now be won from a boss, one for every player: Major Looz'er drops an MG
   nest, the Poison Zombie a panic fart, Kilowatt an overclock, Director Saye a shield wall, the Foreman a jet run,
