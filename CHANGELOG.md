@@ -14,6 +14,11 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+### Changed
+- Koins are shared: whoever drives or walks over a koin, every player in the game gets one (was only whoever got
+  there first), so everyone's wallet grows at the same rate. Spending and losing koins (a wreck, a death) are still
+  your own.
+
 ## [0.45.0] - 2026-12-13
 
 Shoeman's school of survival teaches new players the game in five lessons, and the Colosseum rises as you finish
