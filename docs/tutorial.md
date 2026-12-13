@@ -232,6 +232,17 @@ a history.
   plot 1 in section 1 gone on host and client (BLD_GONE), the plot still
   ours, `wrong` said; a second one within 6 s gone with no line; a quarry
   stays and ticks "Build a Quarry Mine".
+- Cars on level 5: Shoeman's Town is a walked map (`vehicles = false`),
+  so on level 4 everyone is on foot with their cars stowed at the spawns.
+  On level 5 the tutorial answers on-foot's new `mapDriven(map)` hook
+  (`Tutorial.DRIVEN`; on the host from its `level`, on a client from the
+  quests feature's `active`), so the cars come back: level 5's start puts
+  everyone on the spawns in their own car (`placePlayers`), and on-foot
+  unstows every car each step while a walked map is driven. A car kept in
+  a garage stays there (no loaner on this map). Checked in a scripted run
+  with a second player joined: both on foot with cars stowed on level 4,
+  both driving their own on level 5 (out and back in works, the client
+  offers to climb in), both on foot again on a replayed level 4.
 - Free in town (stage 9 box 1): a new hook `buildCost(cost, what, kind)`,
   asked through `Features.reduce` on both sides (in `_template` and the
   events table of `docs/features.md`). Real-estate asks it as

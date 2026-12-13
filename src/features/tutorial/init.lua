@@ -84,6 +84,7 @@ Tutorial.armAfter = 2 -- seconds into level 4 a player with no pistol is handed 
 Tutorial.mockEvery = 15 -- seconds at least between his quips at the dead on level 4
 Tutorial.QUIPS = { "died2", "died3", "died4" } -- level 4's quips after the first death, in turn
 Tutorial.TOWN = "tutorial-city" -- levels 4 and 5's map, where plots, building and repairs are free
+Tutorial.DRIVEN = "tutorial-5" -- the level in town where everyone has their car (mapDriven)
 
 local level = nil -- on the host: { quest = id, done = bool, t, mockedAt, quips } while a level is being played
 local arrived = false -- on the host: the map changed since the last quest started (everyone is on its start)
@@ -576,6 +577,18 @@ function Tutorial:carBarHidden()
   local city = Features.byName["city-map"]
   return quests ~= nil and quests.active == "tutorial-1" and city ~= nil and city.map ~= nil
     and city.map.lanes ~= nil
+end
+
+--- On-foot asks whether anyone may drive on a walked map (both sides): in
+--- the town on level 5, where everyone has their own car back (the plots
+--- are far apart and there are goods to move). Level 4 there stays on foot.
+function Tutorial:mapDriven(map)
+  local city = Features.byName["city-map"]
+  if not (city and city.current == Tutorial.TOWN and city.map == map) then
+    return false
+  end
+  local quests = Features.byName.quests
+  return (level and level.quest or quests and quests.active) == Tutorial.DRIVEN
 end
 
 --- Real-estate and buildings ask what land and building work cost (both

@@ -18,7 +18,9 @@
 -- A car you get out of stops where it is and stays there for anyone to
 -- take. On a map with no vehicles (city-map's `map.vehicles`), everyone is
 -- turned out and their cars are stowed: out of the world, off every
--- screen, until the group is back on a map with roads worth driving.
+-- screen, until the group is back on a map with roads worth driving, or a
+-- feature lets them drive there after all (`mapDriven`: the tutorial's
+-- last lesson, in its walked town), when the cars come back where they are.
 --
 -- Low on breath (under `breathBelow` of your stamina, on foot) a cold blue
 -- halo creeps in from the screen's edges, stronger the less is left and
@@ -112,10 +114,15 @@ local function clamp(v, lo, hi)
 end
 
 --- May anyone drive on the map in play? (city-map's `map.vehicles`; a
---- quest's map can say no, and then everyone walks.)
+--- quest's map can say no, and then everyone walks, unless a feature
+--- answers `mapDriven` for it.) The second result: it is a walked map.
 local function vehiclesAllowed()
   local city = Features.byName["city-map"]
-  return not (city and city.map and city.map.vehicles == false)
+  local map = city and city.map
+  if not (map and map.vehicles == false) then
+    return true, false
+  end
+  return Features.any("mapDriven", map), true
 end
 
 --- Solid ground, through the `blocksPoint` convention (the city map owns it).
@@ -1066,7 +1073,14 @@ function OnFoot:serverStep(server, dt)
     return
   end
   sv.time = sv.time + dt
-  if not vehiclesAllowed() then
+  local allowed, walked = vehiclesAllowed()
+  if allowed and walked then
+    -- A walked map someone may drive on now: the cars stowed on it are back
+    -- where they were put (city-map's spawns, everyone seated in theirs).
+    for _, car in pairs(server.vehicles) do
+      car.stowed = false
+    end
+  elseif not allowed then
     -- Nobody drives here: anyone behind a wheel (just arrived, or just
     -- respawned in their car) is turned out where the car stands, and their
     -- own car is stowed out of the world. NPC drivers are parked out of
