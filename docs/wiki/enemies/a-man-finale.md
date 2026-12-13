@@ -10,7 +10,7 @@ The end of the trail. The same man in the same joke-shop disguise, much stronger
 
 | | |
 |---|---|
-| **Where** | The top of the Citadel, once someone steps onto the top platform |
+| **Where** | The top of the Citadel, once someone steps onto the top platform; and the Colosseum's twenty-second wave |
 | **Rank** | Boss |
 | **Health** | 5000 |
 | **Hits** | whatever the round does: 250 pistol rounds |

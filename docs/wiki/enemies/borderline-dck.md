@@ -2,7 +2,7 @@
 
 # Hauler dock
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-dck.png" alt="Hauler dock" width="240">
 

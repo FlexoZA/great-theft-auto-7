@@ -2,7 +2,7 @@
 
 # Jet hauler
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-jet.png" alt="Jet hauler" width="240">
 

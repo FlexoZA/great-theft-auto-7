@@ -10,7 +10,7 @@ The Combine's gunship. It circles the square, locks on to whoever it can see and
 
 | | |
 |---|---|
-| **Where** | The Outer City, circling the square on the island from the moment you arrive |
+| **Where** | The Outer City, circling the square on the island from the moment you arrive; and the Colosseum's seventeenth wave |
 | **Rank** | Boss |
 | **Health** | 3600 |
 | **Speed** | 210 px/s round the square, 300 px/s on a bombing run |

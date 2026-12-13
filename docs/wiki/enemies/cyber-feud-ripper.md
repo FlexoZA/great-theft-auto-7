@@ -10,7 +10,7 @@ The Static's knife fighters: lean, with two chrome blades out of the forearms. F
 
 | | |
 |---|---|
-| **Where** | The Market's west lanes, walking the Static's beats |
+| **Where** | The Market's west lanes, walking the Static's beats; and the Colosseum's waves |
 | **Health** | 40 |
 | **Speed** | 60 px/s on its beat, 150 running in, 560 in a lunge |
 | **Sight** | 600 px, a 110 degree cone, and it hears anyone within 260 px |

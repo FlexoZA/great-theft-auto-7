@@ -10,7 +10,7 @@ Halcyon's rank and file: grey armour, a white helmet and a magenta visor strip. 
 
 | | |
 |---|---|
-| **Where** | Every map: roadblocks and squads on the Drop, the Market's east side, the Overpass's checkpoints, every floor of the tower, the Roof's dropship |
+| **Where** | Every map: roadblocks and squads on the Drop, the Market's east side, the Overpass's checkpoints, every floor of the tower, the Roof's dropship; and the Colosseum's waves |
 | **Health** | 60 |
 | **Speed** | 62 px/s walking, 48 on a beat, 90 closing in |
 | **Sight** | 640 px |

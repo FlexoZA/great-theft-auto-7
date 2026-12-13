@@ -10,7 +10,7 @@ Saye's personal guard: small drones circling her, shooting at whoever is nearest
 
 | | |
 |---|---|
-| **Where** | The Roof, orbiting Director Saye |
+| **Where** | The Roof, orbiting Director Saye; and the Colosseum's twenty-seventh wave |
 | **Health** | 30 |
 | **Numbers** | 3 round her, 6 once Kilowatt is down; more on a job finished before |
 

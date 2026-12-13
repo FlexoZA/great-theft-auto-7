@@ -130,6 +130,24 @@ function AMan:serverDropTroops(server, x, y, count)
   return City17.serverDrop(server, x, y, count)
 end
 
+--- The Colosseum's waves (colosseum/waves.lua): `count` Combine soldiers
+--- set down round (x, y) on its sand (`kind` "combine"), or A-Man himself
+--- there (`kind` "a-man", the Citadel's finale). Returns how many came.
+function AMan:serverArenaSend(server, kind, count, x, y)
+  if kind == "a-man" then
+    return Citadel.serverArena(server, x, y)
+  end
+  return kind == "combine" and City17.serverArenaDrop(server, x, y, count) or 0
+end
+
+--- How many Combine soldiers are still up, or whether he is (and his turrets).
+function AMan:serverArenaLeft(_server, kind)
+  if kind == "a-man" then
+    return Citadel.serverArenaLeft()
+  end
+  return kind == "combine" and City17.serverUp() or 0
+end
+
 --- Take the Combine soldiers inside rectangle `r` off the level that is on, quietly.
 function AMan:serverClearIn(_server, r)
   City17.serverClearIn(r)
@@ -156,6 +174,25 @@ end
 function AMan:serverEnemies(server, add)
   City17.serverEnemies(server, add)
   Citadel.serverEnemies(server, add)
+end
+
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): a theme for each of his trail's maps (event.lua plays
+--- them), City 17's his own.
+function AMan:wikiMusic(add)
+  local function theme(id, quest, name, module, about)
+    local Theme = require("src.features.a-man." .. module)
+    add({ id = id, name = name, quest = quest, about = about, render = Theme.render, duration = Theme.duration() })
+  end
+  theme("city17", "a-man", "A-Man", "theme", "Industrial rock: a palm-muted riff, open chords and factory clangs, "
+    .. "framed by a warping drone and a last bar where time stops and a clock ticks. It plays at his city event too.")
+  theme("outercity", "a-man-2", "The Outer City", "theme_outercity", "A chase, fast and electronic: a warning siren, "
+    .. "a breakbeat under a running saw bass, and a break where an arpeggio climbs.")
+  theme("coast", "a-man-coast", "The Coast", "theme_coast", "Wide open and uneasy: the sea and gulls over a warm pad "
+    .. "and a plucked guitar, then something under the sand, and a slide guitar over the top.")
+  theme("road", "a-man-road", "The Winding Road", "theme_road", "Heavy metal for the drive up the mountain: ringing "
+    .. "power chords, a galloping riff, a screaming lead and a solo over double kick.")
+  theme("citadel", "a-man-citadel", "Into the Citadel", "theme_citadel", "Industrial metal for the climb up the "
+    .. "tower, slower and colder: a synth arpeggio over machinery, a drop-D riff and the alarm in the breakdown.")
 end
 
 --- The wiki's pages on his trail's enemies (tools/wiki, docs/wiki.md). His

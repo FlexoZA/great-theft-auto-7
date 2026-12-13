@@ -10,7 +10,7 @@ A zombie the UAC rebuilt: a plasma cannon for a right arm, a flamethrower and ta
 
 | | |
 |---|---|
-| **Where** | Fobos Base, Heck on Earth and the Foundry, walking a loop round each Intern mob |
+| **Where** | Fobos Base, Heck on Earth and the Foundry, walking a loop round each Intern mob; and the Colosseum's waves |
 | **Health** | 80 |
 | **Speed** | 70 px/s fighting, 40 on its loop |
 | **Sight** | 600 px, no wall in between; awake, it hunts the nearest player within 1300 px |

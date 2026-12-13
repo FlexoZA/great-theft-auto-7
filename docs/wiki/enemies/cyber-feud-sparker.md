@@ -10,7 +10,7 @@ The Static's grenadier: hooded, with a belt of cyan-glowing EMP grenades. It nev
 
 | | |
 |---|---|
-| **Where** | The Market's west lanes and General Volt's backup, and Halcyon Tower with the break-ins from floor 2 up |
+| **Where** | The Market's west lanes and General Volt's backup, and Halcyon Tower with the break-ins from floor 2 up; and the Colosseum's waves |
 | **Health** | 40 |
 | **Speed** | 50 px/s on its beat, 110 getting where it wants to be |
 | **Sight** | 600 px, a 100 degree cone, and it hears anyone within 200 px |

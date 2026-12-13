@@ -8,7 +8,7 @@ the wiki the next time it is written. Nobody edits a page by hand.
 It covers the enemies (a page per enemy with its portrait, what it
 carries, what it can do and how to beat it, and an index by where you meet
 them: `docs/wiki/enemies/README.md`), the guns (`docs/wiki/weapons`) and
-the abilities (`docs/wiki/abilities`).
+the abilities (`docs/wiki/abilities`) and the soundtracks (`docs/wiki/music`).
 
 ## Commands
 
@@ -20,11 +20,15 @@ the abilities (`docs/wiki/abilities`).
   again; `WIKI_ONLY="icons city karen"` only does those (the guns' and
   abilities' pictures, the city, and quest ids). It opens a small LÖVE
   window for a few minutes; `WIKI_ONLY=icons` takes seconds.
+- `make wiki-music` records the soundtracks that changed or have no
+  recording yet (`luajit tools/wiki/record.lua`), then writes the pages.
+  `WIKI_ALL=1` records them all again. Half a minute, headless; it needs
+  libsndfile (`apt install libsndfile1`, there on most Linux desktops).
 
 The audit (`make audit`, docs/audit.md) flags a page that is out of date
 and an enemy met in play with no page, so run `make wiki` (and
-`make wiki-portraits` for a new enemy) before a pull request and commit
-`docs/wiki` with the change.
+`make wiki-portraits` for a new enemy, `make wiki-music` for a new or
+changed theme) before a pull request and commit `docs/wiki` with the change.
 
 ## Enemies: `wikiEnemies(add)`
 
@@ -87,3 +91,31 @@ whatever its colour, and faint cones and glows don't:
 `docs/wiki/enemies/img/<id>.png`. Enemies the tours never
 bring out (city events, an ability's horde, a fight's late waves) get a
 scene in `tools/wiki/scenes.lua`.
+
+## Soundtracks: `wikiMusic(add)`
+
+Every feature that plays a theme answers `wikiMusic(add)` (docs/features.md)
+and calls `add({...})` once per theme; the menu's two are added by
+`tools/wiki/music.lua` itself, src/audio being no feature's. The page,
+`docs/wiki/music/README.md`, lists them by the story arc of their quest,
+in board order, the menu first. Borderline is the worked example.
+
+| Field | |
+|---|---|
+| `id` | the recording's name, `docs/wiki/music/<id>.ogg` (the map's name, as a rule) |
+| `name`, `about` | the theme's name and what it sounds like (required) |
+| `quest` | the quest id it plays on: its section and its **Where** line come from it |
+| `where` | the **Where** line, for a theme on no quest |
+| `render` | the function that synthesises the loop, returning a SoundData (the theme's own `render`) |
+| `intro` | the one that synthesises what plays once before the loop, if anything does (`renderIntro`) |
+| `duration` | the loop's seconds, from the theme (`Theme.duration()`), never a literal |
+
+`make wiki-music` (`tools/wiki/record.lua`) boots the game headless, plays
+every theme the way the game does (`Synth.reseed()` first, so a theme comes
+out the same whatever was rendered before it) and writes it as Ogg Vorbis
+through libsndfile, mono at the synth's rate. Only the ones that sound
+different from their recording are written again: the Ogg stream's serial
+number is random, so encoding the same theme twice gives different bytes,
+and `docs/wiki/music/recordings.txt` keeps a sum of each recording's
+samples to compare against. A theme with no recording yet is listed by
+`make wiki` and shows "not recorded yet" on the page.

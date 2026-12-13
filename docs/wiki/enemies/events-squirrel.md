@@ -10,7 +10,7 @@ Bigfoot's litter. They sit a moment at his feet, then shoot off at the nearest p
 
 | | |
 |---|---|
-| **Where** | The city, round Bigfoot's feet while his event is on |
+| **Where** | The city, round Bigfoot's feet while his event is on; and swarms of them in the Colosseum's fifth to seventh waves |
 | **Health** | 10: one hit of anything |
 | **Speed** | 340 px/s |
 | **Sight** | 1000 px |

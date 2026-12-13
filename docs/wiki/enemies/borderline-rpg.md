@@ -2,7 +2,7 @@
 
 # Rocket hauler
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-rpg.png" alt="Rocket hauler" width="240">
 

@@ -663,6 +663,19 @@ function Hunt:serverEnemies(_server, add)
   end
 end
 
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): the forest's theme.
+function Hunt:wikiMusic(add)
+  add({
+    id = "forest",
+    name = "Whispering Pines",
+    quest = "alien-hunt",
+    about = "A night in the woods with the torch off: a cold pad, a plucked arpeggio echoing off the trees, a "
+      .. "theremin overhead and a lonely whistle. Halfway through the toms come in and something big is out there.",
+    render = Theme.render,
+    duration = Theme.duration(),
+  })
+end
+
 --- The wiki's page on them (tools/wiki, docs/wiki.md).
 function Hunt:wikiEnemies(add)
   local Heal = require("src.features.bosses.heal")

@@ -10,7 +10,7 @@ The common demon, brown and spiky. A pack crawls out of a vent one after another
 
 | | |
 |---|---|
-| **Where** | Every Eternal Mood level, bursting out of vents, manholes and cracks as you come near |
+| **Where** | Every Eternal Mood level, bursting out of vents, manholes and cracks as you come near; and the Colosseum's waves |
 | **Health** | 60 |
 | **Speed** | 140 px/s closing in, 105 strafing |
 | **Sight** | 640 px all round; seeing nobody, it hunts the nearest player within 1400 px |

@@ -10,7 +10,7 @@ The UAC's office staff, Heck's now, still mostly at work. A staffer shambles at 
 
 | | |
 |---|---|
-| **Where** | Fobos Base, Heck on Earth and the Foundry, at desks and posts and on patrol |
+| **Where** | Fobos Base, Heck on Earth and the Foundry, at desks and posts and on patrol; and the Colosseum's waves |
 | **Health** | 40 |
 | **Speed** | 60 px/s after you, 40 on patrol |
 | **Sight** | 520 px ahead, 70 degrees across (90 on edge), 140 px all round |

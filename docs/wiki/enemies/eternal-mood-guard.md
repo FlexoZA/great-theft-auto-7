@@ -10,7 +10,7 @@ The UAC's security, possessed, and the one that fights smart. Posted, it sweeps 
 
 | | |
 |---|---|
-| **Where** | Fobos Base, Heck on Earth and the Foundry, watching doorways and walking patrols |
+| **Where** | Fobos Base, Heck on Earth and the Foundry, watching doorways and walking patrols; and the Colosseum's waves |
 | **Health** | 60 |
 | **Speed** | 75 px/s after you, 45 on patrol |
 | **Sight** | 400 px ahead, 80 degrees across (110 on edge), 160 px all round |

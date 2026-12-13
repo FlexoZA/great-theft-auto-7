@@ -10,11 +10,14 @@
 -- (`make wiki-portraits`), which draws each enemy with its feature's own
 -- drawing code. Guns and abilities are read off their own lists
 -- (tools/wiki/items.lua), their pictures drawn by the same run from the
--- game's icons. See docs/wiki.md.
+-- game's icons. The soundtracks' page lists every theme from the features'
+-- `wikiMusic` entries (tools/wiki/music.lua); their recordings come from
+-- tools/wiki/record.lua (`make wiki-music`). See docs/wiki.md.
 
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
 local Pages = require("tools.wiki.pages")
+local Music = require("tools.wiki.music")
 
 local check = false
 for _, a in ipairs(arg) do
@@ -105,6 +108,11 @@ else
   print(("wiki: %d pages, %d written"):format(#files, #stale))
   for _, missing in ipairs(Pages.missingPortraits(files)) do
     print("wiki: no picture yet for " .. missing .. " (make wiki-portraits)")
+  end
+  for _, file in ipairs(files) do
+    for _, missing in ipairs(file.tracks and Music.missing(file.tracks) or {}) do
+      print("wiki: no recording yet of " .. missing .. " (make wiki-music)")
+    end
   end
 end
 os.exit(0)

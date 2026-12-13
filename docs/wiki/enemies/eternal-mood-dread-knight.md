@@ -10,7 +10,7 @@ Heck's elite: a head taller than you in black plate cracked through with red, a 
 
 | | |
 |---|---|
-| **Where** | Heck on Earth, the Foundry and Heck, each standing at his spot until you come near |
+| **Where** | Heck on Earth, the Foundry and Heck, each standing at his spot until you come near; and the Colosseum's waves |
 | **Health** | 600 |
 | **Speed** | 85 px/s walking, 150 running at you from well off, 50 winded |
 | **Sight** | 600 px, no wall in between; he wakes within 480 px; awake, he hunts the nearest player within 1400 px |

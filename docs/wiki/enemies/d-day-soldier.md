@@ -10,7 +10,7 @@ The Major's men. Guards sweep a cone of sight over the beach from their posts; r
 
 | | |
 |---|---|
-| **Where** | Looz'er Beach: guards in the bunkers, trenches and huts, riflemen out of the barracks |
+| **Where** | Looz'er Beach: guards in the bunkers, trenches and huts, riflemen out of the barracks; and the Colosseum's ninth to eleventh waves |
 | **Health** | 40 |
 | **Hits** | 20 a hit, whatever the gun: 2 hits |
 | **Speed** | 62 px/s walking down the hill, 90 closing in |

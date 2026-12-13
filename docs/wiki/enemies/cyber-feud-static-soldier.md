@@ -10,7 +10,7 @@ The Static's street gang: dark mismatched clothes, cyan-tipped cable hair, a chr
 
 | | |
 |---|---|
-| **Where** | The Drop's corners and blocks, the Market's west and its chop shop, the Overpass's shoulders and the Knot, Halcyon Tower breaking in from below |
+| **Where** | The Drop's corners and blocks, the Market's west and its chop shop, the Overpass's shoulders and the Knot, Halcyon Tower breaking in from below; and the Colosseum's waves |
 | **Health** | 50 |
 | **Speed** | 62 px/s walking, 48 on a beat, 90 closing in |
 | **Sight** | 640 px |

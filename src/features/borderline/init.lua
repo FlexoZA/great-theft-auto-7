@@ -201,6 +201,39 @@ function Borderline:serverShotAt(server, x, y, radius, by, angle, damage, dtype)
   return Army.serverShotAt(server, x, y, radius, by, angle, damage, dtype)
 end
 
+--- The wiki's soundtracks (tools/wiki, docs/wiki.md): each map's theme (music.lua plays them), its intro once,
+--- then the loop.
+function Borderline:wikiMusic(add)
+  local function theme(map, quest, name, about)
+    local Theme = require("src.features.borderline.theme_" .. map)
+    add({
+      id = map,
+      name = name,
+      quest = quest,
+      about = about,
+      render = Theme.render,
+      intro = Theme.renderIntro,
+      duration = Theme.duration(),
+    })
+  end
+  theme("wreck", "borderline", "The Frozen Wreck", "Freight-yard thrash, a train at full tilt: a galloping riff, a "
+    .. "twangy slide lead and anvils on the backbeat. The intro is the rails, faster and faster, and a horn.")
+  theme("landing", "borderline-landing", "Liar's Landing", "Shanty metal at dusk: a sailors' song swaying in 6/8 on "
+    .. "chugging guitars and a squeezebox. The intro is the harbour: ice, a bell buoy, the foghorn.")
+  theme("pit", "borderline-pit", "The Bragium Pit", "Slow, drop-tuned groove metal with the Bragium ringing like glass "
+    .. "over it. The intro is a blast: the siren, three beeps and the charge going off.")
+  theme("prosperity", "borderline-prosperity", "Prosperity", "Max's own anthem: big, bright, cheesy arena rock, brass "
+    .. "fanfares and a crowd roaring. The intro is the PA's chime and jingle.")
+  theme("refinery", "borderline-refinery", "The Refinery", "Mechanical industrial metal, every riff locked to the "
+    .. "machines and forge hammers on the beat. The intro is a steam whistle and the furnace catching.")
+  theme("assembly", "borderline-assembly", "The Assembly Line", "The fastest of them all: frantic thrash with the "
+    .. "line's machines in the beat. The intro is the klaxon, a robot voice counting in and a rivet gun.")
+  theme("cuts", "borderline-cuts", "Thousand Papercuts", "Speed metal that never lets up, climbing a key every "
+    .. "section the way you climb the road. The intro is an air-raid siren, a clock and a heartbeat.")
+  theme("bunker", "borderline-bunker", "The Bunker", "The final-boss epic: a choir and a church organ under heavy "
+    .. "riffs, war drums, a hero's tune and a last-stand solo. The intro is a bell tolling as the organ swells.")
+end
+
 --- The wiki's pages on the line's enemies (tools/wiki, docs/wiki.md): the army's, the bosses', Max's screens',
 --- the Fabricators'.
 function Borderline:wikiEnemies(add)
@@ -219,20 +252,6 @@ end
 
 function Borderline:serverFreezeArea(_server, x, y, radius, seconds)
   Army.serverFreezeArea(x, y, radius, seconds)
-end
-
---- The human player standing within reach of (x, y), if any.
-local function arrivedAt(server, x, y, reach)
-  for _, p in pairs(server.players) do
-    if not p.bot and Features.present(p) then
-      local px, py = Features.bodyPose(server, p)
-      local dx, dy = px - x, py - y
-      if dx * dx + dy * dy <= reach * reach then
-        return p
-      end
-    end
-  end
-  return nil
 end
 
 --- The `floorDrift` convention (on-foot's step): the Assembly Line's belts carry walkers.
@@ -292,16 +311,14 @@ function Borderline:serverStep(server, dt)
     Tale.serverBeat(server, "open")
   end
   level.locked = locked
-  if not (map and map.exitX) or locked or Hold.serverLocked() or BossList.first("serverLocked")
-    or not arrivedAt(server, map.exitX, map.exitY, self.reach) then
+  local quests = Features.byName.quests
+  if not (quests and map and map.exitX) or locked or Hold.serverLocked() or BossList.first("serverLocked")
+    or not quests:serverArrivedAt(server, map.exitX, map.exitY, self.reach) then
     return
   end
   level.done = true
   Tale.serverBeat(server, "end")
-  local quests = Features.byName.quests
-  if quests then
-    quests:serverComplete(server, level.quest, map.exitX, map.exitY)
-  end
+  quests:serverComplete(server, level.quest, map.exitX, map.exitY)
 end
 
 function Borderline:serverKill(server, kill)
@@ -398,6 +415,19 @@ function Borderline:drawAboveCars()
   Screens.drawAboveCars(map)
   Fabricators.drawAboveCars(map)
   Marker.draw(objectives())
+end
+
+--- Tower cranes on another feature's building site (the Colosseum's),
+--- drawn and swung by works.lua the same as the Bragium Pit's: `cranes` is
+--- a list like `map.cranes`. Their shadows when `below` (under the cars),
+--- else the cranes themselves (over everyone).
+function Borderline:drawSiteCranes(cranes, below)
+  local site = { cranes = cranes }
+  if below then
+    Works.drawBelowCars(site)
+  else
+    Works.drawAboveCars(site)
+  end
 end
 
 function Borderline:drawNightLights(_client, _camera, glow)

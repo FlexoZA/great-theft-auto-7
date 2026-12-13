@@ -10,7 +10,7 @@ The UAC's unpaid interns, possessed and unarmed, the lowest rank there is. Never
 
 | | |
 |---|---|
-| **Where** | Fobos Base, Heck on Earth and the Foundry, in mobs crouched round a meal; the Floor Manager's meetings bring more |
+| **Where** | Fobos Base, Heck on Earth and the Foundry, in mobs crouched round a meal; the Floor Manager's meetings bring more; and the Colosseum's waves |
 | **Health** | 20: 1 pistol round |
 | **Speed** | 85 px/s from afar, 140 within 200 px |
 | **Numbers** | A mob of several for one player, one more for each player past the first |

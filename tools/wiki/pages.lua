@@ -1,6 +1,7 @@
 -- What tools/wiki/run.lua writes: the wiki's pages, as text, from the
 -- features' `wikiEnemies` entries (docs/features.md, docs/wiki.md), and the
--- guns' and abilities' pages (tools/wiki/items.lua).
+-- guns' and abilities' pages (tools/wiki/items.lua), and the soundtracks'
+-- (tools/wiki/music.lua).
 
 local Pages = {}
 
@@ -9,6 +10,7 @@ Pages.ENEMIES = "docs/wiki/enemies"
 Pages.IMAGES = "docs/wiki/enemies/img"
 
 local Items = require("tools.wiki.items")
+local Music = require("tools.wiki.music")
 
 local NOTICE = "<!-- Written by tools/wiki/run.lua from the game's code (`make wiki`): "
   .. "change the game, not this page. -->"
@@ -16,6 +18,7 @@ local NOTICE = "<!-- Written by tools/wiki/run.lua from the game's code (`make w
 -- The story arcs the index is grouped by, keyed by the feature a quest
 -- names as its `boss`. Enemies on no quest are the city's.
 local ARCS = {
+  tutorial = "Shoeman's School of Survival",
   karen = "Karen's Cul-de-sac",
   ["alien-hunt"] = "Whispering Pines",
   ["d-day"] = "D-Day",
@@ -23,6 +26,7 @@ local ARCS = {
   ["a-man"] = "A-Man",
   ["cyber-feud"] = "Cyber Feud",
   ["eternal-mood"] = "Eternal Mood",
+  borderline = "Borderline",
 }
 local CITY = "The city"
 
@@ -278,6 +282,7 @@ local function home()
     "- [Enemies](enemies/README.md): everyone who fights back, with what they carry and what they can do.",
     "- [Weapons](weapons/README.md): every gun, its numbers in each tier, its price and who drops it.",
     "- [Abilities](abilities/README.md): every ability, its numbers in each tier, its price and who drops it.",
+    "- [Soundtracks](music/README.md): every theme in the game, where it plays, and a recording of it.",
     "",
   }, "\n")
 end
@@ -315,6 +320,15 @@ function Pages.build(Features)
     files[#files + 1] = f
   end
   for _, p in ipairs(itemProblems) do
+    problems[#problems + 1] = p
+  end
+  local tracks, musicProblems = Music.collect(Features)
+  files[#files + 1] = {
+    path = Music.DIR .. "/README.md",
+    text = Music.page(tracks, { notice = NOTICE, order = order, questArc = questArc, quests = Features.byName.quests }),
+    tracks = tracks,
+  }
+  for _, p in ipairs(musicProblems) do
     problems[#problems + 1] = p
   end
   return files, problems

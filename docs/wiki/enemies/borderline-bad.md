@@ -2,7 +2,7 @@
 
 # Badass hauler
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-bad.png" alt="Badass hauler" width="240">
 

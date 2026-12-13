@@ -2,7 +2,7 @@
 
 # BNK-9
 
-[Wiki](../README.md) / [Enemies](README.md) / borderline
+[Wiki](../README.md) / [Enemies](README.md) / Borderline
 
 <img src="img/borderline-bnk.png" alt="BNK-9" width="240">
 
@@ -15,7 +15,7 @@ The bunker's flying core and the line's last boss: a slab of armour on four engi
 | **Health** | 6000 |
 | **Speed** | 150 px/s in the air, 215 below half |
 | **Sight** | 1400 px |
-| **Drops** | 80 koins, a pickup, and a Bragium Bolter for every player (unlocking it) |
+| **Drops** | 80 koins, a pickup, and a Bragium Bolter for every player (unlocking it) ([Bragium Bolter](../weapons/bolter.md)) |
 
 ## Weapons
 
