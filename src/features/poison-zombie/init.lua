@@ -105,6 +105,7 @@ Zombie.ramMinSpeed = 60 -- px/s; slower than this a car just stops against him
 Zombie.ramScale = 0.12 -- hp he loses per px/s of a car that hits him
 Zombie.ramDamageToCar = 15 -- hp the car loses hitting him
 Zombie.drops = 50 -- koins he spills
+Zombie.ability = "ability-fart" -- and a panic fart for every player: his poison, bottled
 Zombie.crabDrops = 1 -- koins a crab spills
 
 local SYNC_EVERY = 2
@@ -249,6 +250,7 @@ local function down(server, by, angle, cause)
   if money and money.drop then
     money:drop(server, z.x, z.y, Zombie.drops)
   end
+  Bosses.dropReward(server, Zombie.ability, z.x, z.y, 70)
   Features.call("serverKill", server, { kind = "boss", x = z.x, y = z.y, by = by, angle = angle, cause = cause })
   local quests = Features.byName.quests
   if quests and quests.serverComplete then
@@ -475,7 +477,8 @@ function Zombie:wikiEnemies(add)
       ("Ramming him at %g px/s or more hurts him, but the car loses %g health."):format(self.ramMinSpeed,
         self.ramDamageToCar),
     },
-    drops = ("%g koins"):format(self.drops),
+    drops = ("%g koins, and a panic fart for every player"):format(self.drops),
+    dropsItems = { self.ability }, -- the panic fart's wiki page links back here (tools/wiki/items.lua)
   })
   add({
     kind = "poison-zombie/headcrab",

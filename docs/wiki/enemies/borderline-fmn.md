@@ -15,7 +15,7 @@ The badass hauler that runs the line: bigger than any other, black and gold, a h
 | **Health** | 4000 |
 | **Speed** | 80 px/s, 45 winded |
 | **Sight** | 800 px |
-| **Drops** | 50 koins and a pickup |
+| **Drops** | 50 koins, a pickup, and a jet run for every player ([jet run](../abilities/jetrun.md)) |
 
 ## Weapons
 

@@ -92,6 +92,7 @@ Mattressmind.CALL_IMPS = 3 -- each time (more players, more: Bosses.plus)
 Mattressmind.CALL_CACOS = 1
 Mattressmind.SAY_EVERY = { 9, 14 }
 Mattressmind.DROPS = 60
+Mattressmind.ABILITY = "ability-regen" -- and a regen for every player: a lie-down does you good
 
 -- Its chaingun: the weapons feature's minigun, its numbers.
 Mattressmind.GUN = { damage = 6, spread = 0.07, bossGun = true } -- a boss's: harder on a job done before (weapons)
@@ -326,6 +327,7 @@ local function down(server, by, angle)
     pickups:serverDropEnemy(server, m.x + 80, m.y)
     pickups:serverDropEnemy(server, m.x - 80, m.y)
   end
+  Bosses.dropReward(server, Mattressmind.ABILITY, m.x, m.y, 80)
   Features.call("serverKill", server, { kind = "boss", x = m.x, y = m.y, by = by, angle = angle })
 end
 
@@ -406,7 +408,8 @@ function Mattressmind.wikiEnemies(add)
       "Sprint against a yawn: a walk won't hold you, a sprint will.",
       "A freeze holds it stiff.",
     },
-    drops = ("%g koins, and maybe a pickup or two"):format(M.DROPS),
+    drops = ("%g koins, maybe a pickup or two, and a regen for every player"):format(M.DROPS),
+    dropsItems = { M.ABILITY }, -- the regen's wiki page links back here (tools/wiki/items.lua)
   })
 end
 

@@ -18,7 +18,7 @@
 -- round.
 --
 -- Down, he spills koins and drops his second wind (abilities/secondwind.lua)
--- as a pickup, its tier rolled from `dropTiers`: common half the time,
+-- as a pickup for every player, its tier rolled from `dropTiers`: common half the time,
 -- legendary three times in a hundred.
 --
 -- The host owns him; clients hear where he is at 15 Hz and draw him ahead
@@ -237,7 +237,7 @@ local function hurt(server, amount, by, angle)
         break
       end
     end
-    pickups:serverDrop(server, Runner.drop .. "@" .. Runner.rollTier(), dx, dy)
+    pickups:serverDrop(server, Runner.drop .. "@" .. Runner.rollTier(), dx, dy, nil, { perPlayer = true }) -- one each
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   sv.events:serverFinish(server, x, y)
@@ -319,8 +319,8 @@ function Runner.wikiEnemies(add, opens)
       "A freeze stops him dead; a stink ahead of him turns him round.",
     },
     dropsItems = { R.drop }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins, and his second wind in a random tier (legendary %g times in a hundred)"):format(R.drops,
-      legendary[2]),
+    drops = ("%g koins, and his second wind for every player in a random tier (legendary %g times in a hundred)")
+      :format(R.drops, legendary[2]),
   })
 end
 
