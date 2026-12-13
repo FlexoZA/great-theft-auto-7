@@ -16,7 +16,7 @@ The swarm's great armoured beast. It digs up out of the sand once everything in 
 | **Hits** | whatever the round does: 120 pistol rounds |
 | **Speed** | 190 px/s running, 120 closing in, 480 charging, 55 winded |
 | **Sight** | 1600 px |
-| **Drops** | 60 koins |
+| **Drops** | 60 koins, and a leap for every player ([leap](../abilities/leap.md)) |
 
 ## Weapons
 

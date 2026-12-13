@@ -410,7 +410,8 @@ local function down(server, by, angle, cause)
         break
       end
     end
-    pickups:serverDrop(server, Tiers.join(Finale.drop, Bosses.dropTier(Finale.dropTiers)), dx, dy)
+    local item = Tiers.join(Finale.drop, Bosses.dropTier(Finale.dropTiers))
+    pickups:serverDrop(server, item, dx, dy, nil, { perPlayer = true }) -- one each
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle, cause = cause })
   local quests = Features.byName.quests
@@ -509,7 +510,7 @@ function Finale.wikiEnemies(add)
       "A freeze holds him, but only for half as long; a stink throws him off the blink he was aiming.",
     },
     dropsItems = { Finale.drop }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins and his teleport ability, uncommon or better"):format(Finale.drops),
+    drops = ("%g koins and his teleport ability for every player, uncommon or better"):format(Finale.drops),
   })
 end
 

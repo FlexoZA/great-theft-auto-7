@@ -51,7 +51,7 @@
 -- humans in the game. Down, it crashes to the ground (the tripod feature
 -- keeps the wreck), spills koins and drops its heat ray, an ability with a
 -- beam and a sweep ("ability-heatray", abilities/heatray.lua), in a tier
--- rolled from `dropTiers`.
+-- rolled from `dropTiers`, one for every player.
 --
 -- The host owns it; clients hear it at 15 Hz and draw it ahead along the
 -- way it is walking.
@@ -412,7 +412,8 @@ local function hurt(server, amount, by, angle)
         break
       end
     end
-    pickups:serverDrop(server, Tiers.join(Tripod.drop, Tripod.rollTier()), dx, dy)
+    local item = Tiers.join(Tripod.drop, Tripod.rollTier())
+    pickups:serverDrop(server, item, dx, dy, nil, { perPlayer = true }) -- one each
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   sv.events:serverFinish(server, x, y)
@@ -516,8 +517,8 @@ function Tripod.wikiEnemies(add, opens)
       "A freeze stops it, ray and tentacles with it.",
     },
     dropsItems = { T.drop }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins, and its heat ray in a random tier (legendary %g times in a hundred)"):format(T.drops,
-      legendary[2]),
+    drops = ("%g koins, and its heat ray for every player in a random tier (legendary %g times in a hundred)")
+      :format(T.drops, legendary[2]),
   })
 end
 

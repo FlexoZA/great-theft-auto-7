@@ -29,4 +29,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - Never in the shop: only won.
-- Dropped by [The Tripod](../enemies/events-tripod.md) (The city): 60 koins, and its heat ray in a random tier (legendary 5 times in a hundred).
+- Dropped by [The Tripod](../enemies/events-tripod.md) (The city): 60 koins, and its heat ray for every player in a random tier (legendary 5 times in a hundred).
