@@ -14,6 +14,10 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+## [0.46.1] - 2026-12-13
+
+Shoeman's building lesson gives everyone their car back.
+
 ### Changed
 - Shoeman's last lesson (building, in his town) gives everyone their own car back, in multiplayer too: each player
   starts the lesson behind the wheel and can get out and back in (was on foot the whole lesson). The lesson before
