@@ -54,6 +54,7 @@ Major.NEST_FIRST = 4 -- seconds into the fight before the first
 Major.NEST_OUT = 46 -- px in front of him it goes down
 Major.SAY_EVERY = { 4, 7 } -- seconds between speeches, at random in this range
 Major.DROPS = 40 -- koins he spills when he goes down
+Major.ABILITY = "ability-mgnest" -- and an MG nest for every player, his men's machine guns dug in for you
 
 --- What he says: `Major.TALK` lines of his country, then the ones for a
 --- medkit (said as he takes one).

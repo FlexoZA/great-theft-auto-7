@@ -30,3 +30,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [The Spider Mattressmind](../enemies/eternal-mood-mattressmind.md) (Eternal Mood): 60 koins, maybe a pickup or two, and a regen for every player.

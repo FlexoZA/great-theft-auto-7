@@ -29,3 +29,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Major Looz'er](../enemies/d-day-major.md) (D-Day): 40 koins, and an MG nest for every player.

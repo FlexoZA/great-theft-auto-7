@@ -30,4 +30,5 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - Never in the shop: only won.
-- Dropped by [Bigfoot (city event)](../enemies/events-bigfoot.md) (The city): 60 koins, and a legendary bigfoot leap.
+- Dropped by [Bigfoot (city event)](../enemies/events-bigfoot.md) (The city): 60 koins, and a legendary bigfoot leap for every player.
+- Dropped by [Bigfoot](../enemies/alien-hunt-bigfoot.md) (Whispering Pines): 40 koins, and a legendary bigfoot leap for every player.

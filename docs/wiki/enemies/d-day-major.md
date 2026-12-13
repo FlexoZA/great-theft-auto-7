@@ -16,7 +16,7 @@ Big, slow and never done talking about his country. He sees all round him, march
 | **Hits** | 20 a hit, whatever the gun: 110 hits |
 | **Speed** | 72 px/s marching, 40 winded |
 | **Sight** | 760 px, all the way round |
-| **Drops** | 40 koins |
+| **Drops** | 40 koins, and an MG nest for every player ([MG nest](../abilities/mgnest.md)) |
 
 ## Weapons
 

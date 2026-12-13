@@ -29,3 +29,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Poison Zombie](../enemies/poison-zombie-zombie.md) (A-Man): 50 koins, and a panic fart for every player.
