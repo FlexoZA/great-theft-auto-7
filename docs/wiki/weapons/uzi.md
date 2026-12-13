@@ -33,4 +33,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - Won first: once you have picked one up, the shop sells it to you, in every tier.
-- Dropped by [Crazy Karen](../enemies/karen-boss.md) (Karen's Cul-de-sac): 30 koins, and an uzi for every player.
+- Dropped by [Crazy Karen](../enemies/karen-boss.md) (Karen's Cul-de-sac): 30 koins, and an uzi and a freeze for every player.

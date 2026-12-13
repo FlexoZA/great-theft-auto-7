@@ -15,7 +15,7 @@ The Static's boss: huge, loud, more machine than man, plated in gunmetal with a 
 | **Health** | 2400 |
 | **Speed** | 120 px/s coming at you, 40 winded, 540 charging |
 | **Sight** | 700 px |
-| **Drops** | 40 koins and 2 pickups |
+| **Drops** | 40 koins, 2 pickups, and an overclock for every player ([overclock](../abilities/overclock.md)) |
 
 ## Weapons
 

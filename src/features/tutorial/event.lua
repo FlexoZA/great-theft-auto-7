@@ -79,6 +79,8 @@ Shoeman.healRange = Heal.range -- px; how far he will go for a medkit
 Shoeman.spawnNear = 1000 -- px; he comes in about this far from the nearest player
 Shoeman.spawnFar = 1800
 Shoeman.drops = 60 -- koins he spills
+Shoeman.ability = "ability-openborders" -- and open borders for every player, as he handed out in his school
+Shoeman.abilityTiers = { { common = 50, uncommon = 30, rare = 17, legendary = 3 } } -- chances in a hundred
 
 local SYNC_EVERY = 2 -- server ticks between ESM_STATE packets
 local SMOOTHING = 14 -- per second, the easing of what is drawn
@@ -168,7 +170,8 @@ function Shoeman.serverStep(server, dt)
   sync(server)
 end
 
---- He takes `amount`. At zero he goes down: koins, and the event is over.
+--- He takes `amount`. At zero he goes down: koins, open borders for every
+--- player, and the event is over.
 local function hurt(server, amount, by, angle)
   local s = sv.s
   s.hp = s.hp - amount
@@ -180,6 +183,7 @@ local function hurt(server, amount, by, angle)
   if money and money.drop then
     money:drop(server, x, y, Shoeman.drops)
   end
+  Bosses.dropReward(server, Shoeman.ability, x, y, 70, Shoeman.abilityTiers)
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   sv.events:serverFinish(server, x, y)
 end
@@ -399,7 +403,9 @@ function Shoeman.wikiEnemies(add, opens)
       "A wall between you and him stops the shoe, though the wall takes the hit.",
       "A freeze holds him and his throw waits; a stink in his face sends him running.",
     },
-    drops = ("%g koins"):format(S.drops),
+    drops = ("%g koins, and open borders for every player in a random tier (legendary %g times in a hundred)")
+      :format(S.drops, S.abilityTiers[1].legendary),
+    dropsItems = { S.ability }, -- the open borders' wiki page links back here (tools/wiki/items.lua)
   })
 end
 

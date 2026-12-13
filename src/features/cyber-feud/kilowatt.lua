@@ -104,6 +104,7 @@ Kilowatt.VENT_TIME_2 = 4.5 -- ...in phase 2
 Kilowatt.VENT_HURT = 2
 Kilowatt.SAY_EVERY = { 7, 12 } -- seconds between taunts
 Kilowatt.DROPS = 40 -- koins
+Kilowatt.ABILITY = "ability-overclock" -- and an overclock for every player, a spark of his reactor
 Kilowatt.PICKUPS = 2 -- pickups he drops
 
 --- What he says (docs/cyber-feud.md, "Voice"), and which is which.
@@ -327,6 +328,7 @@ local function down(server, by, angle)
       pickups:serverDropEnemy(server, k.x + random(-40, 40), k.y + random(-40, 40))
     end
   end
+  Bosses.dropReward(server, Kilowatt.ABILITY, k.x, k.y, 80)
   Features.call("serverKill", server, { kind = "boss", x = k.x, y = k.y, by = by, angle = angle })
 end
 
@@ -421,7 +423,8 @@ function Kilowatt.wikiEnemies(add)
       "Save your heavy hitting for his vents, and shoot Saye's drones off him first.",
       "Keep apart from your friends: his whip jumps from one of you to the next.",
     },
-    drops = ("%g koins and %g pickups"):format(Kilowatt.DROPS, Kilowatt.PICKUPS),
+    drops = ("%g koins, %g pickups, and an overclock for every player"):format(Kilowatt.DROPS, Kilowatt.PICKUPS),
+    dropsItems = { Kilowatt.ABILITY }, -- the overclock's wiki page links back here (tools/wiki/items.lua)
   })
 end
 

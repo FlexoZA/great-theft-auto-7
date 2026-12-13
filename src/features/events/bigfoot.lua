@@ -19,8 +19,8 @@
 -- leaps or lumbers off to a medkit (the bosses' standard, bosses/heal.lua).
 --
 -- When he goes down he spills koins and drops his leap, a legendary one
--- ("ability-bigleap@legendary", abilities/bigleap.lua, tiers/init.lua) on the spot as a pickup, for whoever gets there
--- first; the event is then over.
+-- ("ability-bigleap@legendary", abilities/bigleap.lua, tiers/init.lua) on the spot as a pickup, one for every player
+-- (pickups' `perPlayer`); the event is then over.
 --
 -- Like every boss (bosses/stamina.lua) he has breath: chasing spends it,
 -- and empty he is winded, down to a lumber a walking player can leave
@@ -99,7 +99,7 @@ Bigfoot.slamDamage = 30
 Bigfoot.slamWalls = 60 -- to a building right under the landing, less towards the edge
 Bigfoot.bulletDamage = 20 -- what one round takes off him (matches the pistol)
 Bigfoot.drops = 60 -- koins he spills
-Bigfoot.drop = "ability-bigleap@legendary" -- the pickup he leaves
+Bigfoot.drop = "ability-bigleap@legendary" -- the pickup he leaves, one for every player
 
 Bigfoot.litter = 15 -- squirrels at a time, for one player (more humans, more)
 Bigfoot.litterDelay = 4 -- seconds after the last one burst before the next litter
@@ -484,7 +484,7 @@ local function hurtFoot(server, amount, by, angle)
         break
       end
     end
-    pickups:serverDrop(server, Bigfoot.drop, dx, dy)
+    pickups:serverDrop(server, Bigfoot.drop, dx, dy, nil, { perPlayer = true }) -- one each
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   sv.events:serverFinish(server, x, y)
@@ -649,7 +649,7 @@ function Bigfoot.wikiEnemies(add, opens)
       "A freeze holds him on the ground, and a stink cloud sends him off for a moment.",
     },
     dropsItems = { B.drop }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins, and a legendary bigfoot leap"):format(B.drops),
+    drops = ("%g koins, and a legendary bigfoot leap for every player"):format(B.drops),
   })
   add({
     kind = "events/squirrel",

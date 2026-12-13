@@ -78,6 +78,7 @@ Saye.TURRETS_MAX = 3 -- of hers up at once
 Saye.LEAVE = 2.5 -- seconds she walks away from a turret she dropped
 Saye.SAY_EVERY = { 8, 13 }
 Saye.DROPS = 40
+Saye.ABILITY = "ability-shieldwall" -- and a shield wall for every player, Halcyon's best hardware
 Saye.PICKUPS = 2
 
 --- What she says (docs/cyber-feud.md, "Voice"), and which is which.
@@ -365,6 +366,7 @@ local function down(server, by, angle)
       pickups:serverDropEnemy(server, s.x + random(-40, 40), s.y + random(-40, 40))
     end
   end
+  Bosses.dropReward(server, Saye.ABILITY, s.x, s.y, 80)
   Features.call("serverKill", server, { kind = "boss", x = s.x, y = s.y, by = by, angle = angle })
 end
 
@@ -465,7 +467,8 @@ function Saye.wikiEnemies(add)
       "Close the gap: she walks, never runs, and her turrets stay where she dropped them.",
       "Shooting her makes Kilowatt come for you: have a friend keep him busy.",
     },
-    drops = ("%g koins and %g pickups"):format(Saye.DROPS, Saye.PICKUPS),
+    drops = ("%g koins, %g pickups, and a shield wall for every player"):format(Saye.DROPS, Saye.PICKUPS),
+    dropsItems = { Saye.ABILITY }, -- the shield wall's wiki page links back here (tools/wiki/items.lua)
   })
   add({
     kind = "cyber-feud/saye-drone",

@@ -3,8 +3,9 @@
 -- driver spills up to five koins out of their own pocket -- the lot if they
 -- were carrying fewer, nothing at all if they were broke, so there is no
 -- money in farming a player who has none. Nothing is owned until it is
--- collected: drive over a koin and it is yours, whoever made the mess, so
--- the fastest car to a fresh wreck takes the pile.
+-- collected, and a koin collected is shared: whoever drives or walks over
+-- it, every player in the game gets one, so the wallets grow together and
+-- nobody has to race for a pile. (Spending and losing koins stay your own.)
 --
 -- The server owns every koin: it decides where they land, who picked one up
 -- and when an uncollected one is swept away. Clients only draw them and keep
@@ -37,7 +38,7 @@
 --   server -> all  FCK_TAKE <id> <playerId> <total>
 --   server -> all  FCK_GONE <id>
 --   server -> all  FCK_SPENT <playerId> <amount> <total> <label>   (bought something)
---   server -> all  FCK_PURSE <playerId> <total>   (koins lost on death, or given)
+--   server -> all  FCK_PURSE <playerId> <total>   (koins lost on death, given, or a koin someone else took)
 --   server -> all  FCK_REACH <playerId> <scale>   (their pickup radius changed)
 --   server -> player  FCK_AWAY <amount>   (paid into your wallet: what you earned while away)
 
@@ -572,17 +573,31 @@ function Money:serverStep(server, dt)
         local reach = (onFoot and self.footRadius or self.radius) * (sv.reach[player.id] or 1)
         local reach2 = reach * reach
         if bx and (bx - coin.x) ^ 2 + (by - coin.y) ^ 2 < reach2 then
-          local total = (sv.wallets[player.id] or 0) + 1
-          sv.wallets[player.id] = total
           sv.coins[id] = nil
           sv.n = sv.n - 1
-          server:broadcast(Protocol.encode("FCK_TAKE", id, player.id, total))
-          Features.call("serverKoinTaken", server, player)
+          self:share(server, id, player)
           break
         end
       end
     end
   end
+end
+
+--- Koin `id` was picked up by `taker`: one for every player in the game, a
+--- FCK_TAKE for the taker's (the chime, and the koin off the road) and a
+--- FCK_PURSE for everyone else's (their new total, "+1 Fck" over them). Only
+--- the taker counts it as collected (serverKoinTaken: the victory screen).
+function Money:share(server, id, taker)
+  for _, p in pairs(server.players) do
+    local total = (sv.wallets[p.id] or 0) + 1
+    sv.wallets[p.id] = total
+    if p == taker then
+      server:broadcast(Protocol.encode("FCK_TAKE", id, p.id, total))
+    else
+      server:broadcast(Protocol.encode("FCK_PURSE", p.id, total))
+    end
+  end
+  Features.call("serverKoinTaken", server, taker)
 end
 
 --- Koins collected by a player this game. Other features (a scoreboard, a

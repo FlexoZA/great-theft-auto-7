@@ -544,6 +544,7 @@ function Dday:hurtMajor(server, amount, by, angle)
   if money and money.drop then
     money:drop(server, x, y, Major.DROPS)
   end
+  Bosses.dropReward(server, Major.ABILITY, x, y, 70)
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   setStage(server, sv.arena and "arena" or "done") -- no flag in the Colosseum
   local quests = Features.byName.quests
@@ -697,7 +698,8 @@ function Dday:wikiEnemies(add)
       "Run him dry and he can't keep up, or put a nest down.",
       "A freeze holds him still, and a stink sends him running.",
     },
-    drops = ("%g koins"):format(Major.DROPS),
+    drops = ("%g koins, and an MG nest for every player"):format(Major.DROPS),
+    dropsItems = { Major.ABILITY }, -- the MG nest's wiki page links back here (tools/wiki/items.lua)
   })
 end
 

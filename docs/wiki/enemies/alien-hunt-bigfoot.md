@@ -16,7 +16,7 @@ Wendell wanted aliens. He got Bigfoot. Huge and hairy, he chases whoever is near
 | **Hits** | 20 a hit, whatever the gun: 90 hits |
 | **Speed** | 105 px/s chasing, 40 winded |
 | **Sight** | 1100 px |
-| **Drops** | 40 koins |
+| **Drops** | 40 koins, and a legendary bigfoot leap for every player ([bigfoot leap](../abilities/bigleap.md)) |
 
 ## Weapons
 
