@@ -16,7 +16,7 @@
 -- Messages (the events feature registers them)
 --   server -> all  ESQ_STATE <tick> [<id> <x> <y> <facing>]...   (unreliable, 15 Hz; every loose squirrel)
 --   server -> all  ESQ_OUT   <x> <y>                            some came out of the ground there
---   server -> all  ESQ_POP   <x> <y> <angle>                    one was shot
+--   server -> all  ESQ_POP   <id> <x> <y> <angle>               one was shot
 
 local Protocol = require("src.net.protocol")
 local Drawn = require("src.features.drawn")
@@ -202,7 +202,10 @@ function Squirrels.serverShotAt(server, x, y, radius, by, angle)
       if s.hp <= 0 then
         sv.squirrels[id] = nil
         sv.count = sv.count - 1
-        server:broadcast(Protocol.encode("ESQ_POP", fmt(s.x), fmt(s.y), ("%.2f"):format(s.facing)))
+        server:broadcast(Protocol.encode("ESQ_POP", id, fmt(s.x), fmt(s.y), ("%.2f"):format(s.facing)))
+        if sv.count == 0 then -- the last one: serverStep stops syncing, so say it once more, empty
+          server:broadcast(Protocol.encode("ESQ_STATE", server.tick))
+        end
         Features.call("serverKill", server, { kind = "animal", x = s.x, y = s.y, by = by ~= 0 and by or nil,
           angle = angle })
       end
@@ -351,16 +354,12 @@ Squirrels.clientMessages = {
     end
   end,
   ESQ_POP = function(_client, args)
-    local x, y, angle = tonumber(args[1]), tonumber(args[2]), tonumber(args[3]) or 0
-    if not (x and y) then
+    local id, x, y, angle = tonumber(args[1]), tonumber(args[2]), tonumber(args[3]), tonumber(args[4]) or 0
+    if not (id and x and y) then
       return
     end
     cl.pops[#cl.pops + 1] = { x = x, y = y, t = 0 }
-    for id, s in pairs(cl.squirrels) do
-      if dist2(s.x, s.y, x, y) < 4 then
-        cl.squirrels[id] = nil -- gone now, not at the next sync
-      end
-    end
+    cl.squirrels[id] = nil -- gone now, not at the next sync (after the last one there is none)
     Squirrels.splat(x, y, angle, 1.4 + random() * 0.3)
   end,
 }
