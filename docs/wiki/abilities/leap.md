@@ -31,3 +31,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Antlion Guard](../enemies/antlions-guard.md) (A-Man): 60 koins, and a leap for every player.

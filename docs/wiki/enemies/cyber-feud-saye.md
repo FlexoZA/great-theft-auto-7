@@ -15,7 +15,7 @@ Halcyon's director: calm, precise, a grey suit over the best hardware money can 
 | **Health** | 2000 |
 | **Speed** | 70 px/s walking (95 in phase 2), 38 winded |
 | **Sight** | 760 px |
-| **Drops** | 40 koins and 2 pickups |
+| **Drops** | 40 koins, 2 pickups, and a shield wall for every player ([shield wall](../abilities/shieldwall.md)) |
 
 ## Weapons
 

@@ -16,7 +16,7 @@ A giant brain on four mechanical spider legs with a chaingun under its chin, sta
 | **Armour** | the mattress: a round from in front does only 30% of its damage |
 | **Speed** | 70 px/s, any way on its legs, 35 winded |
 | **Sight** | 950 px |
-| **Drops** | 60 koins, and maybe a pickup or two |
+| **Drops** | 60 koins, maybe a pickup or two, and a regen for every player ([regen](../abilities/regen.md)) |
 
 ## Weapons
 

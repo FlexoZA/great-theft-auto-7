@@ -62,7 +62,8 @@
 --      helpers. Its own hits are multiplied by `Bosses.power()` where they
 --      land. A regular enemy (a soldier, an imp) takes `Bosses.enemyHealth`
 --      for its health and `Bosses.enemyPower()` on its hits, and a boss's
---      per-player drop rolls its tier with `Bosses.dropTier()`. Off a quest
+--      per-player drop rolls its tier with `Bosses.dropTier()`
+--      (`Bosses.dropReward` lays one on open ground for you). Off a quest
 --      (a city event) the clears are 0, so nothing changes there. The boss
 --      bar says how many times over it is.
 --  10. It doesn't get stuck (walk.lua). It walks with `Walk.step` (corner
@@ -80,6 +81,7 @@
 --   src/features/bosses/walk.lua      getting about without getting stuck
 
 local Features = require("src.features")
+local Tiers = require("src.features.tiers")
 
 local Bosses = {
   name = "bosses",
@@ -164,6 +166,44 @@ function Bosses.dropTier(rows, roll)
     end
   end
   return TIER_ORDER[1]
+end
+
+--- Open ground `away` px from (x, y) with nothing solid on the way (the
+--- `blocksPoint` convention): the first of eight directions round it that
+--- is clear, or right beside it if none is.
+function Bosses.dropSpot(x, y, away)
+  for dir = 0, 7 do
+    local a = math.pi / 2 + dir * math.pi / 4 -- below it first, where the koins aren't
+    local clear = true
+    for k = 1, 8 do
+      if Features.any("blocksPoint", x + math.cos(a) * away * k / 8, y + math.sin(a) * away * k / 8) then
+        clear = false
+        break
+      end
+    end
+    if clear then
+      return x + math.cos(a) * away, y + math.sin(a) * away
+    end
+  end
+  return x + away, y
+end
+
+--- A boss's reward: `item` ("gun-<key>", "ability-<key>") lying on open
+--- ground `away` px from (x, y), one for every player (pickups'
+--- `perPlayer`), in a tier from Bosses.dropTier(`rows`) (`Bosses.dropTiers`
+--- when not given; a city event, whose clears are always 0, gives rows of its
+--- own). An item already carrying a tier ("ability-bigleap@legendary")
+--- keeps it. Returns the pickup's id.
+function Bosses.dropReward(server, item, x, y, away, rows)
+  local pickups = Features.byName.pickups
+  if not (pickups and pickups.serverDrop) then
+    return nil
+  end
+  if not item:find(Tiers.SEP, 1, true) then
+    item = Tiers.join(item, Bosses.dropTier(rows))
+  end
+  local dx, dy = Bosses.dropSpot(x, y, away)
+  return pickups:serverDrop(server, item, dx, dy, nil, { perPlayer = true })
 end
 
 --- The humans in the game (bots don't count), at least one.

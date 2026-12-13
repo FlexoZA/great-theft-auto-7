@@ -56,6 +56,8 @@ Foreman.DROP_SHOVE = 180 -- ...and goes flying
 Foreman.CAP = 3 -- the crane's haulers out at once (one more for each human past the first)
 Foreman.CODES = { "GUN", "GUN", "RPG", "EXP" } -- what the crane brings, in turn
 Foreman.CABLE = 520 -- px up the crane's hook is drawn when a hauler starts down
+Foreman.ABILITY = "ability-jetrun" -- its drop, one for every player: rockets of your own
+Foreman.ABILITY_AWAY = 90 -- px from where it fell
 
 local TITLE = { 1.00, 0.80, 0.25 }
 local FILL = { 0.95, 0.70, 0.15 }
@@ -225,6 +227,7 @@ function Foreman.serverStep(server, dt, beat)
     if sv.s.dead then
       sv.phase = "down"
       Entry.open(server, sv)
+      Entry.drop(server, sv.s.x, sv.s.y, Foreman.ABILITY, Foreman.ABILITY_AWAY)
       server:broadcast(Protocol.encode("FMN_DOWN"))
       beat("foreman-down")
     end
@@ -310,7 +313,8 @@ function Foreman.wikiEnemies(add)
       "Make it charge you with a wall at your back, then step aside: it stuns itself.",
       "Shoot the medic drone on its floor first.",
     },
-    drops = ("%g koins and a pickup"):format(Army.drops.FMN),
+    drops = ("%g koins, a pickup, and a jet run for every player"):format(Army.drops.FMN),
+    dropsItems = { Foreman.ABILITY }, -- the jet run's wiki page links back here (tools/wiki/items.lua)
   })
 end
 

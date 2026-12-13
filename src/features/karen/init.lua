@@ -32,10 +32,10 @@
 -- She remembers. Every time the job is finished in this world (quests'
 -- clears) she comes back angrier, like every boss (`Bosses.rage`): more
 -- health, harder slaps and screams, and a bigger gang. Down, she drops an
--- uzi for every player (a won gun: picking it up unlocks it in the shop).
--- The first time it is always a common one; the more often she has been
--- beaten, the better the odds of an uncommon, rare or legendary one
--- (`Bosses.dropTier`).
+-- uzi (a won gun: picking it up unlocks it in the shop) and a freeze for
+-- every player. The first time they are always common ones; the more often
+-- she has been beaten, the better the odds of an uncommon, rare or legendary
+-- one (`Bosses.dropTier`).
 --
 -- The quests feature brings everyone to her street and raises
 -- `serverQuestStarted` / `questStarted` for the quest whose `boss` is
@@ -115,9 +115,11 @@ Karen.screamRadius = 120 -- px; the area it lands on
 Karen.screamDamage = 20
 Karen.screamBlur = 3 -- seconds the screen swims for anyone caught
 
--- Her drop: one uzi for every player, its tier better the more often she
--- has been beaten (Bosses.dropTier).
+-- Her drop: one uzi and one freeze for every player, their tiers better the
+-- more often she has been beaten (Bosses.dropTier).
 Karen.uzi = "gun-uzi"
+Karen.freeze = "ability-freeze"
+Karen.dropGap = 24 -- px either side of the middle the uzi and the freeze lie
 
 -- What she is on about. None of it makes any sense; that is the point.
 Karen.lines = {
@@ -357,8 +359,11 @@ function Karen:hurt(server, amount, by, angle)
   end
   local pickups = Features.byName.pickups
   if pickups and pickups.serverDrop then
-    local item = Tiers.join(self.uzi, Bosses.dropTier())
-    pickups:serverDrop(server, item, x, y + self.radius + 16, nil, { perPlayer = true }) -- one each
+    local dy = y + self.radius + 16
+    for i, kind in ipairs({ self.uzi, self.freeze }) do -- one of each for every player
+      local dx = x + (i * 2 - 3) * self.dropGap
+      pickups:serverDrop(server, Tiers.join(kind, Bosses.dropTier()), dx, dy, nil, { perPlayer = true })
+    end
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   local quests = Features.byName.quests
@@ -466,8 +471,8 @@ function Karen:wikiEnemies(add)
       "A freeze roots her to the spot, and a stink sends her running.",
       "Grab the medkits before she does.",
     },
-    dropsItems = { self.uzi }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins, and an uzi for every player"):format(self.drops),
+    dropsItems = { self.uzi, self.freeze }, -- its items' wiki pages link back here (tools/wiki/items.lua)
+    drops = ("%g koins, and an uzi and a freeze for every player"):format(self.drops),
   })
   add({
     kind = "karen/simp",

@@ -28,4 +28,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
-- Dropped by [Shotgun](../enemies/shotgun-boss.md) (Shotgun's Bluff): 35 koins and his chicken ability.
+- Dropped by [Shotgun](../enemies/shotgun-boss.md) (Shotgun's Bluff): 35 koins and his chicken ability for every player.

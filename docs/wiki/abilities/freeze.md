@@ -30,3 +30,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Crazy Karen](../enemies/karen-boss.md) (Karen's Cul-de-sac): 30 koins, and an uzi and a freeze for every player.

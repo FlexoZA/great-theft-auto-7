@@ -14,7 +14,23 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+### Added
+- Every ability can now be won from a boss, one for every player: Major Looz'er drops an MG
+  nest, the Poison Zombie a panic fart, Kilowatt an overclock, Director Saye a shield wall, the Foreman a jet run,
+  the Knuckle Scrapper a heal, the Spider Mattressmind a regen, the Antlion Guard a leap, Shoeman (city event) open
+  borders, and Wendell's Bigfoot in Whispering Pines a legendary bigfoot leap, as he does in the city. On a quest
+  the tier is common the first time and better the more often the job has been finished; Shoeman's is random
+  (legendary 3 times in a hundred).
+
 ### Changed
+- Crazy Karen drops a freeze for every player as well as the uzi, on her street and in the Colosseum: the same
+  tier odds as the uzi, common the first time and better the more often she has been beaten.
+- Bosses' ability drops are one for every player now (was one, for whoever got there first): Bigfoot's bigfoot
+  leap, Shotgun's chicken, the Runner's second wind, the Tripod's heat ray and A-Man's teleport, in the city and
+  on his trail.
+- Koins are shared: whoever drives or walks over a koin, every player in the game gets one (was only whoever got
+  there first), so everyone's wallet grows at the same rate. Spending and losing koins (a wreck, a death) are still
+  your own.
 - Every job's minimap and big map show more of the map: the forest's trail and clearings, the beach's sand, surf,
   trenches and sandbags, the bluff's cliff and ramp, Karen's trees, Shoeman's park (lawn, paths, chalk ring, pond,
   trees) and scrap yard (wrecks, tyres, burrows), Cyber Feud's barriers, stalls, lifts and furniture, and Eternal
@@ -22,6 +38,10 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 - On every job's map the minimap names its areas (the one you're in in gold), rings where to go next in gold
   (Karen's turning circle, Bigfoot's lair, the flag, the ramp up the bluff, terminals still to hack, the way on)
   and shows the HOME and EXIT stars.
+
+### Fixed
+- Squirrels shot in Shoeman's Scrap Yard no longer stay stuck on screen: the last ones of a wave used to stand
+  there until the next wave came out, and after the third wave for good.
 
 ## [0.45.0] - 2026-12-13
 

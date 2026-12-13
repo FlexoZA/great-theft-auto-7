@@ -30,4 +30,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
-- Dropped by [The Runner](../enemies/events-runner.md) (The city): 40 koins, and his second wind in a random tier (legendary 3 times in a hundred).
+- Dropped by [The Runner](../enemies/events-runner.md) (The city): 40 koins, and his second wind for every player in a random tier (legendary 3 times in a hundred).

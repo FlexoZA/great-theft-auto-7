@@ -29,3 +29,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Director Saye](../enemies/cyber-feud-saye.md) (Cyber Feud): 40 koins, 2 pickups, and a shield wall for every player.

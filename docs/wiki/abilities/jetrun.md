@@ -30,3 +30,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Foreman BIG-B055](../enemies/borderline-fmn.md) (Borderline): 50 koins, a pickup, and a jet run for every player.

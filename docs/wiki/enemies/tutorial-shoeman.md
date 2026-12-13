@@ -14,7 +14,7 @@ The tutorial's teacher, done teaching: a big bald man in a navy t-shirt who beli
 | **Rank** | Boss |
 | **Health** | 1800 |
 | **Speed** | 150 px/s running, 45 px/s walking or winded |
-| **Drops** | 60 koins |
+| **Drops** | 60 koins, and open borders for every player in a random tier (legendary 3 times in a hundred) ([open borders](../abilities/openborders.md)) |
 
 ## Weapons
 

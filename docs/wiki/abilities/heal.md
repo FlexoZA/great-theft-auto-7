@@ -30,3 +30,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Knuckle Scrapper](../enemies/borderline-knk.md) (Borderline): 30 koins, a pickup, and a heal for every player.
