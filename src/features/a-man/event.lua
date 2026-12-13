@@ -31,7 +31,7 @@
 -- when he has the breath (the bosses' standard, bosses/heal.lua).
 --
 -- Down, the disguise comes off (it is left lying where he fell), he spills
--- koins and drops his teleport as a pickup, its tier rolled from
+-- koins and drops his teleport as a pickup for every player, its tier rolled from
 -- `dropTiers`. While he is loose his theme plays and his portrait sits
 -- beside his boss bar.
 --
@@ -279,7 +279,7 @@ local function hurt(server, amount, by, angle)
         break
       end
     end
-    pickups:serverDrop(server, AMan.drop .. "@" .. AMan.rollTier(), dx, dy)
+    pickups:serverDrop(server, AMan.drop .. "@" .. AMan.rollTier(), dx, dy, nil, { perPlayer = true }) -- one each
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   sv.events:serverFinish(server, x, y)
@@ -766,8 +766,8 @@ function AMan.wikiEnemies(add, opens)
       "A freeze holds him and his wind-up waits; a stink in his face throws him off his aim.",
     },
     dropsItems = { A.drop }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins, and his teleport in a random tier (legendary %g times in a hundred)"):format(A.drops,
-      legendary[2]),
+    drops = ("%g koins, and his teleport for every player in a random tier (legendary %g times in a hundred)")
+      :format(A.drops, legendary[2]),
   })
 end
 

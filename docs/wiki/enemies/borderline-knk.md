@@ -15,7 +15,7 @@ A junk hauler that built itself huge out of Max's wrecked train: a heap of ruste
 | **Health** | 1500 |
 | **Speed** | 60 px/s, 35 winded |
 | **Sight** | 800 px |
-| **Drops** | 30 koins and a pickup |
+| **Drops** | 30 koins, a pickup, and a heal for every player ([heal](../abilities/heal.md)) |
 
 ## Weapons
 

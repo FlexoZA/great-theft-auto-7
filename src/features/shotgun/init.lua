@@ -16,7 +16,7 @@
 --
 -- On arrival his portrait comes up on every screen and the world holds
 -- still for it; then the hunt. When he goes down he spills koins and his
--- chicken (an "ability-chicken" orb), the quest is done, and quests puts
+-- chicken (an "ability-chicken" orb, one for every player), the quest is done, and quests puts
 -- an EXIT star home where he fell.
 --
 -- The Colosseum's waves bring him onto its sand too (`serverArenaSend`,
@@ -283,7 +283,7 @@ function Shotgun:hurt(server, amount, by, angle)
   local pickups = Features.byName.pickups
   if pickups and pickups.serverDrop then
     -- common the first time, a better tier the more often he has been beaten
-    pickups:serverDrop(server, Tiers.join(CHICKEN, Bosses.dropTier()), x + 30, y)
+    pickups:serverDrop(server, Tiers.join(CHICKEN, Bosses.dropTier()), x + 30, y, nil, { perPlayer = true }) -- one each
   end
   Features.call("serverKill", server, { kind = "boss", x = x, y = y, by = by, angle = angle })
   setStage(server, sv.arena and "arena" or "done") -- no EXIT star in the Colosseum
@@ -380,7 +380,7 @@ function Shotgun:wikiEnemies(add)
       "A freeze holds him still, and a stink sends him running.",
     },
     dropsItems = { CHICKEN }, -- its items' wiki pages link back here (tools/wiki/items.lua)
-    drops = ("%g koins and his chicken ability"):format(Boss.DROPS),
+    drops = ("%g koins and his chicken ability for every player"):format(Boss.DROPS),
   })
 end
 

@@ -28,3 +28,4 @@ _What a tier improves is in **bold**._
 ## How to get it
 
 - In the shop, in every tier: 80 Fcks for a common one.
+- Dropped by [Shoeman (city event)](../enemies/tutorial-shoeman.md) (The city): 60 koins, and open borders for every player in a random tier (legendary 3 times in a hundred).

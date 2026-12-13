@@ -55,6 +55,8 @@ Scrapper.BUILD = 2.6 -- seconds it takes to drag itself together
 Scrapper.FEED = { first = 4, every = 9, count = 2, cap = 5, heal = 90 }
 Scrapper.EAT_REACH = 14 -- px past touching that pulls one in
 Scrapper.LUMP_UP = 150 -- px high a lump goes at the top of its flight (drawn)
+Scrapper.ABILITY = "ability-heal" -- its drop, one for every player: it put itself back together, now you can
+Scrapper.ABILITY_AWAY = 90 -- px from where it fell
 
 local TITLE = { 0.95, 0.76, 0.19 }
 local FILL = { 0.78, 0.36, 0.16 }
@@ -189,6 +191,7 @@ function Scrapper.serverStep(server, dt, beat)
       end
       sv.feeders = {}
       Entry.open(server, sv)
+      Entry.drop(server, sv.s.x, sv.s.y, Scrapper.ABILITY, Scrapper.ABILITY_AWAY)
       server:broadcast(Protocol.encode("KNK_DOWN"))
       beat("scrapper-down")
     else
@@ -261,7 +264,8 @@ function Scrapper.wikiEnemies(add)
       "Step back when its fist goes back; the swing only reaches what's in front of it.",
       "Keep moving off the red ring when it lifts a lump over its head.",
     },
-    drops = ("%g koins and a pickup"):format(Army.drops.KNK),
+    drops = ("%g koins, a pickup, and a heal for every player"):format(Army.drops.KNK),
+    dropsItems = { Scrapper.ABILITY }, -- the heal's wiki page links back here (tools/wiki/items.lua)
   })
 end
 
