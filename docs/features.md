@@ -319,6 +319,7 @@ first feature whose hook returns true. `Features.reduce("hookName", value,
 | `fireTaken(client)` | weapons asks | Answer true while the fire button is yours: weapons then neither fires nor clicks on it. Abilities answers it while a direction ability (the MG nest) is selected, and until the button is let go after placing one; grenades while one is readied, and until the button is let go after a throw. |
 | `serverEventActive(server)` | police and bots ask, through `Features.any` | Answer true while a city event is on (a boss loose in the streets). Police forgets who was wanted and sees no crimes (the units keep cruising with their lights flashing, the beat keeps walking, nobody is chased or shot); bots forgive every fight, can't be provoked and don't drive recklessly. Both are back to normal when nobody answers any more. The events feature answers it, and keeps answering for `Events.calmAfter` (5) seconds after the boss is beaten. |
 | `drawOnMinimap(client, toMap, w, h)` | minimap | Draw on the minimap: screen space, already moved to its top-left corner and clipped to it; `toMap(x, y)` turns a world point into a minimap pixel and `w, h` is its size. Only while the minimap is showing. The big map (M) calls it too, with its own `toMap` and size, so a mark shows on both. The events feature flashes it red where a boss came in and marks him while he is loose. |
+| `minimapObjectives(client, map)` | quests asks, through `Features.gather`, on a job's map | Where the job wants you now, as a list of `{ x, y }` (world px): the minimap pings a gold ring round each, on it and on the big map (`src/features/minimap/marks.lua`), asking the quests feature for the list (`Quests:minimapObjectiveList`). Answer nil to leave it to the quests feature, which then lists the exit's terminals still waiting, else the map's own `map.objectives`, else its way on (`map.exitX, exitY`), until the job is done (then its EXIT star, also on the minimap). Answer a list, empty for none, to say it yourself: Borderline answers its objective line's, the tutorial its way on once it opens. Every answer is ringed. |
 | `hidden(client, id)` / `serverHidden(server, player)` | the core, weapons, minimap, player-arrows ask / `Features.visible` asks | Is this player out of sight (the chicken ability)? Answer true and on a client they are not drawn for anyone else (body, car they drive, name, health bar, minimap dot, edge arrow); on the host `Features.visible(server, player)` (present, and nobody answers `serverHidden`) is false for them. Anything that picks a player to go after or aim at (bots, police, every boss and its helpers) asks `visible` instead of `present`; damage over an area (a blast, a slam, a scream) still asks `present`, so a hidden player caught in it is still hurt. Abilities answers both. |
 | `carBarHidden(client, vid)` | weapons asks, through `Features.any`, for every car it draws a health bar under | Should this car go without a health bar on this screen? Answer true and none is drawn. The tutorial answers it for every car on level 1's road, where the only cars are its traffic and the bars would show over the tunnel roofs. |
 | `emptyHanded(client, id)` | the core asks, through `Features.any`, for every body it draws | Does player `id` hold no gun on this screen? Answer true and their body is drawn with empty hands instead of a gun held out. Weapons answers it: your own from the gun in your hand, everyone else's from `WPN_HANDS`, which the host broadcasts when a player's hands go empty or hold a gun again (and sends a latecomer). |
@@ -1188,7 +1189,15 @@ the one with a plot.
   the canal is `water`: no way across but the bridges, but rounds go over it).
   Anything in `map.cover` with a `mapColor` is drawn on the minimap in it,
   round with `round = true`, and the minimap draws "walk", "road" and
-  "water" tiles as well as "ground")
+  "water" tiles as well as "ground"; "walk" in `map.mapFloor` when the map
+  gives one. `map.mapMarks` is painted for the minimap alone, under the
+  buildings and the cover: `{ color, x, y, w, h }` a box, `{ color, x, y,
+  r }` a disc, `{ color, x, y, rx, ry }` an ellipse, `{ color, line =
+  { x1, y1, ... }, width }` a line, world px (the forest's trail and
+  clearings, the beach's bands, the scrap yard's wrecks). Off the city the
+  minimap names the map's `map.zones` (a dashed line between bands, the
+  one you're in tinted gold) and rings its objectives (`minimapObjectives`,
+  `map.objectives`), and the quests feature marks its HOME and EXIT stars)
   and `city.current` is
   the one in play; every game starts on `city.DEFAULT`. `city:switchTo(name,
   server)` moves the game to another one: on the host pass the server and

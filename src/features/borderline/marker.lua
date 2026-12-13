@@ -3,7 +3,7 @@
 -- until the level is done. In the world, a gold chevron bouncing over it,
 -- pointing down, a fainter one breathing above it and a shadow under it
 -- (and a glow at dusk); on the minimap and the big map, a ring pinging
--- round its mark.
+-- round its mark (the quests feature draws those: minimap/marks.lua).
 
 local Terminals = require("src.features.terminals")
 
@@ -97,24 +97,6 @@ function Marker.drawNightLights(list, glow)
     local y = o.y - Marker.LIFT - Marker.BOUNCE * bounce(i * 0.37) - Marker.DEEP
     glow(o.x, y, 50, GOLD, 0.4 + 0.3 * breath(i * 0.37))
   end
-end
-
---- A ring pinging round each of `list` on the minimap or the big map
---- (`toMap` turns world px into its px).
-function Marker.drawOnMinimap(list, toMap)
-  for i, o in ipairs(list) do
-    local x, y = toMap(o.x, o.y)
-    local r = (clock * 0.9 + i * 0.29) % 1
-    love.graphics.setLineWidth(1.5)
-    love.graphics.setColor(GOLD[1], GOLD[2], GOLD[3], 1 - r)
-    love.graphics.circle("line", x, y, 4 + 9 * r, 20)
-    love.graphics.setColor(0, 0, 0, 0.7)
-    love.graphics.circle("line", x, y, 6, 16)
-    love.graphics.setColor(GOLD)
-    love.graphics.circle("line", x, y, 5, 16)
-  end
-  love.graphics.setLineWidth(1)
-  love.graphics.setColor(1, 1, 1)
 end
 
 return Marker

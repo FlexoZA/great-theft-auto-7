@@ -317,6 +317,24 @@ local function buildPark(map, rng, T)
       map.solids[#map.solids + 1] = { x = x - 8, y = y - 8, w = 16, h = 16, tree = true }
     end
   end
+
+  -- The minimap: the lawn green, the gravel paths, the chalk ring round Shoeman, the pond and the trees.
+  map.mapFloor = { 0.30, 0.45, 0.25 }
+  map.mapMarks = {}
+  local marks = map.mapMarks
+  for _, p in ipairs(map.paths) do
+    marks[#marks + 1] = { color = { 0.60, 0.56, 0.46 }, x = p.x, y = p.y, w = p.w, h = p.h }
+  end
+  local chalk = {}
+  for k = 0, 48 do
+    local a = k / 48 * 2 * math.pi
+    chalk[#chalk + 1], chalk[#chalk + 2] = map.ring.x + math.cos(a) * map.ring.r, map.ring.y + math.sin(a) * map.ring.r
+  end
+  marks[#marks + 1] = { color = { 0.88, 0.90, 0.84 }, line = chalk, width = 24 }
+  marks[#marks + 1] = { color = { 0.17, 0.33, 0.42 }, x = pond.x, y = pond.y, rx = pond.rx, ry = pond.ry }
+  for _, t in ipairs(map.trees) do
+    marks[#marks + 1] = { color = { 0.16, 0.30, 0.15 }, x = t.x, y = t.y, r = t.r }
+  end
 end
 
 -- Shoeman's Scrap Yard. `fence` tiles of corrugated fence round the
@@ -474,6 +492,31 @@ local function buildYard(map, rng, T)
   end
   d[#d + 1] = { kind = "board", x = pad.x + pad.w - 260, y = map.homeY - 30 }
   d[#d + 1] = { kind = "sign", x = map.office.x + map.office.w + 24, y = map.office.y + 24 }
+
+  -- The minimap: the yard's dirt, the concrete pad, the office and the crusher, the piles along the fences, every
+  -- wreck in its paint, the tyre heaps and the squirrels' burrows.
+  map.mapFloor = { 0.44, 0.40, 0.33 }
+  local marks = {}
+  map.mapMarks = marks
+  local function box(color, b)
+    marks[#marks + 1] = { color = color, x = b.x, y = b.y, w = b.w, h = b.h }
+  end
+  box({ 0.60, 0.60, 0.58 }, pad)
+  box({ 0.30, 0.35, 0.42 }, map.office)
+  box({ 0.24, 0.24, 0.26 }, map.crusher)
+  for _, p in ipairs(map.piles) do
+    box({ 0.34, 0.29, 0.25 }, p)
+  end
+  for _, w in ipairs(map.wrecks) do
+    marks[#marks + 1] = { color = w.burnt and { 0.20, 0.18, 0.16 } or w.color, x = w.x - w.w / 2, y = w.y - w.h / 2,
+      w = w.w, h = w.h }
+  end
+  for _, t in ipairs(map.tyres) do
+    marks[#marks + 1] = { color = { 0.12, 0.12, 0.12 }, x = t.x, y = t.y, r = 22 }
+  end
+  for _, dn in ipairs(map.dens) do
+    marks[#marks + 1] = { color = { 0.26, 0.19, 0.12 }, x = dn.x, y = dn.y, r = 34 }
+  end
 end
 
 local BUILDERS = { ["tutorial-road"] = buildRoad, ["tutorial-park"] = buildPark, ["tutorial-yard"] = buildYard }

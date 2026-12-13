@@ -1439,9 +1439,31 @@ function CyberFeud.builds(kind)
   return CyberFeud.builders[kind] ~= nil
 end
 
+-- The minimap's colour for each kind of cover that stands in the way (the rest, the flat and the small, stays
+-- off it): a wreck or a stall in its own paint, the barriers concrete, the lifts and doors gold, the relays
+-- cyan, the furniture brown, the machines steel.
+CyberFeud.MAP_COLORS = {
+  barrier = { 0.56, 0.55, 0.50 }, wreck = "own", stall = "own", tunnel = { 0.10, 0.10, 0.12 },
+  lift = { 0.86, 0.70, 0.22 }, door = { 0.86, 0.70, 0.22 }, relay = { 0.25, 0.78, 0.88 },
+  vending = { 0.25, 0.55, 0.72 }, billboard = { 0.78, 0.26, 0.56 }, screen = { 0.22, 0.32, 0.48 },
+  sofa = { 0.45, 0.30, 0.34 }, table = { 0.44, 0.36, 0.28 }, desk = { 0.44, 0.36, 0.28 }, bar = { 0.44, 0.32, 0.26 },
+  shelf = { 0.42, 0.36, 0.30 }, reception = { 0.46, 0.40, 0.34 }, bench = { 0.42, 0.36, 0.30 },
+  rack = { 0.32, 0.34, 0.38 }, cabinet = { 0.36, 0.38, 0.42 }, lockers = { 0.36, 0.40, 0.44 },
+  tank = { 0.40, 0.44, 0.46 }, ac = { 0.50, 0.52, 0.54 }, mast = { 0.58, 0.58, 0.60 }, gantry = { 0.46, 0.46, 0.50 },
+  dock = { 0.34, 0.34, 0.38 }, station = { 0.86, 0.70, 0.22 }, planter = { 0.26, 0.42, 0.24 },
+}
+
 --- Build map `map.kind` into `map` (Layout.generate's, with tiles still empty). `T` is the tile size.
 function CyberFeud.build(map, rng, T)
   CyberFeud.builders[map.kind](map, rng, T)
+  for _, o in ipairs(map.cover) do
+    local c = not o.flat and CyberFeud.MAP_COLORS[o.kind]
+    if c == "own" then
+      o.mapColor = o.color
+    elseif c then
+      o.mapColor = c
+    end
+  end
 end
 
 return CyberFeud
