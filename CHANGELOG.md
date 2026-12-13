@@ -32,6 +32,10 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
   there first), so everyone's wallet grows at the same rate. Spending and losing koins (a wreck, a death) are still
   your own.
 
+### Fixed
+- Squirrels shot in Shoeman's Scrap Yard no longer stay stuck on screen: the last ones of a wave used to stand
+  there until the next wave came out, and after the third wave for good.
+
 ## [0.45.0] - 2026-12-13
 
 Shoeman's school of survival teaches new players the game in five lessons, and the Colosseum rises as you finish
