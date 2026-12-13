@@ -11,6 +11,10 @@
 -- feature flashes it red where a boss comes into the city and marks him
 -- while he is loose; buildings shows every owned plot and what is on it).
 --
+-- Off the city, a job's map shows its named parts (`map.zones`), the one
+-- you are in tinted gold, and a gold ring round each place the job wants
+-- you now (the quests feature's `minimapObjectiveList`): marks.lua.
+--
 -- A map taller than `Minimap.maxHeight` at the minimap's width (the Coast,
 -- the Winding Road) shows only that much of it, scrolled up and down to
 -- keep you in the middle, stopping at the map's ends.
@@ -30,6 +34,7 @@
 -- Purely local.
 
 local Features = require("src.features")
+local Marks = require("src.features.minimap.marks")
 local Car = require("src.car")
 local Controls = require("src.controls")
 local UI = require("src.ui")
@@ -138,6 +143,25 @@ local function buildCanvas(map, width, smooth)
     elseif b.kind == "lot" or b.kind == "plot" then
       love.graphics.setColor(C[b.kind])
       love.graphics.rectangle("fill", map.x0 + b.tx * T, map.y0 + b.ty * T, b.tw * T, b.th * T)
+    end
+  end
+  -- What the map paints for the minimap alone (`map.mapMarks`: sand, a
+  -- trail, a pond), under its buildings and set pieces: { color, x, y, w, h } a box,
+  -- { color, x, y, r } a disc, { color, x, y, rx, ry } an ellipse,
+  -- { color, line = { x1, y1, x2, y2, ... }, width } a line, all world px.
+  for _, o in ipairs(map.mapMarks or {}) do
+    love.graphics.setColor(o.color)
+    if o.line then
+      love.graphics.setLineWidth(o.width or 40)
+      love.graphics.setLineJoin("bevel")
+      love.graphics.line(o.line)
+      love.graphics.setLineWidth(1)
+    elseif o.r then
+      love.graphics.circle("fill", o.x, o.y, o.r, 32)
+    elseif o.rx then
+      love.graphics.ellipse("fill", o.x, o.y, o.rx, o.ry, 32)
+    else
+      love.graphics.rectangle("fill", o.x, o.y, o.w, o.h)
     end
   end
   for _, b in ipairs(map.buildings) do
@@ -393,6 +417,20 @@ local function hint(text, y)
   love.graphics.printf(text, x, y, Minimap.width, "right")
 end
 
+--- A job's map's named parts and its objectives' rings, under every other
+--- mark (not on the city: its blocks say where you are).
+local function areas(client, toMap, w)
+  local city = Features.byName["city-map"]
+  if not (city and mapRef and city.current ~= city.DEFAULT) then
+    return
+  end
+  Marks.areas(client, mapRef, toMap, w)
+  local quests = Features.byName.quests
+  if quests and quests.minimapObjectiveList then
+    Marks.ping(quests:minimapObjectiveList(client, mapRef), toMap)
+  end
+end
+
 function Minimap:drawHUD(client)
   local keyName = Controls.name(Controls.bindings("minimap")[1])
   local mapKey = Controls.name(Controls.bindings("map")[1])
@@ -449,6 +487,7 @@ function Minimap:drawHUD(client)
   -- Whatever other features mark on it (the players' buildings among
   -- them), clipped to it like the rest and under the people, as on the big
   -- map. `toMap(x, y)` turns a world point into a minimap pixel.
+  areas(client, toMap, self.width)
   Features.call("drawOnMinimap", client, toMap, self.width, viewH)
   drawPeople(client, toMap, 3, false)
 
@@ -537,6 +576,7 @@ function Minimap:drawScreen(client)
     love.graphics.rectangle("line", vx, vy, w / s * B.scale, h / s * B.scale, 4)
     love.graphics.setLineWidth(1)
   end
+  areas(client, toMap, B.w)
   Features.call("drawOnMinimap", client, toMap, B.w, B.h)
   drawPeople(client, toMap, 6, true)
   love.graphics.setScissor()

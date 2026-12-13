@@ -31,6 +31,13 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 - Koins are shared: whoever drives or walks over a koin, every player in the game gets one (was only whoever got
   there first), so everyone's wallet grows at the same rate. Spending and losing koins (a wreck, a death) are still
   your own.
+- Every job's minimap and big map show more of the map: the forest's trail and clearings, the beach's sand, surf,
+  trenches and sandbags, the bluff's cliff and ramp, Karen's trees, Shoeman's park (lawn, paths, chalk ring, pond,
+  trees) and scrap yard (wrecks, tyres, burrows), Cyber Feud's barriers, stalls, lifts and furniture, and Eternal
+  Mood's floors, roofs, lava, belts and machines, with the moon, the tarmac or Heck's lava past the walls.
+- On every job's map the minimap names its areas (the one you're in in gold), rings where to go next in gold
+  (Karen's turning circle, Bigfoot's lair, the flag, the ramp up the bluff, terminals still to hack, the way on)
+  and shows the HOME and EXIT stars.
 
 ### Fixed
 - Squirrels shot in Shoeman's Scrap Yard no longer stay stuck on screen: the last ones of a wave used to stand
