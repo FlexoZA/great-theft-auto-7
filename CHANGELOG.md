@@ -14,6 +14,11 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-13
+
+Shoeman's school of survival teaches new players the game in five lessons, and the Colosseum rises as you finish
+the board's jobs, then pits everyone against wave after wave of every boss and faction so far.
+
 ### Added
 - Shoeman's school of survival, the first job on a new world's board: five short levels, each finished by walking
   to its way on (a green WAY ON ring). Finishing it opens Crazy Karen and the rest of the board as before. For now
