@@ -18,6 +18,7 @@
 -- Purely local: nothing is sent, nothing changes in the world.
 
 local Features = require("src.features")
+local View = require("src.view")
 
 local Night = {
   name = "night",
@@ -102,9 +103,7 @@ end
 
 --- The view in world px, with a margin: x0, y0, x1, y1.
 local function view(w, h)
-  local s = camera.scale or 1
-  local hw, hh = w / 2 / s + Night.margin, h / 2 / s + Night.margin
-  return camera.x - hw, camera.y - hh, camera.x + hw, camera.y + hh
+  return View.rect(camera, w, h, Night.margin)
 end
 
 --- A soft round light of radius `r` at (x, y), in `color` at strength `a`.
@@ -176,7 +175,9 @@ function Night:drawLens(client)
   love.graphics.translate(math.floor(w / 2), math.floor(h / 2))
   love.graphics.scale(camera.scale or 1)
   love.graphics.translate(-math.floor(camera.x), -math.floor(camera.y))
+  View.begin(w, h, camera)
   drawLights(client, view(w, h))
+  View.finish()
   love.graphics.pop()
 
   love.graphics.push("all")

@@ -21,6 +21,7 @@ local Audio = require("src.audio")
 local Video = require("src.video")
 local Controls = require("src.controls")
 local SettingsPanel = require("src.settings_panel")
+local View = require("src.view")
 
 local Game = {}
 
@@ -331,10 +332,12 @@ function Game:drawWorld(client, w, h, camera)
   love.graphics.translate(math.floor(w / 2), math.floor(h / 2))
   love.graphics.scale(camera.scale or 1)
   love.graphics.translate(-math.floor(camera.x), -math.floor(camera.y))
+  View.begin(w, h, camera)
   Features.call("drawBelowCars", client, camera)
   self:drawVehicles(client)
   self:drawBodies(client)
   Features.call("drawAboveCars", client, camera)
+  View.finish()
   love.graphics.pop()
 end
 
