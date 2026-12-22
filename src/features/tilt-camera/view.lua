@@ -33,7 +33,7 @@
 --
 --   View.begin(w, h, camera) / View.finish()   game.lua (and night) round the world
 --   View.lift(z)                    what is drawn next stands z px off the ground
---   View.upright(x, y, fn)          fn(x, y) drawn facing the screen at (x, y)
+--   View.upright(x, y, fn, z)       fn(x, y) drawn facing the screen at (x, y), z px up
 --   View.drawVehicle(client, c, fn) car `c` standing up, fn() its picture on top
 --   View.heightOf(c)                how high car `c`'s roof is (0 straight down)
 --   View.eye()                      the eye and the view, while tilted (person.lua)
@@ -148,14 +148,15 @@ end
 --- Draw `fn(x, y)` (in world coordinates, as it always drew) facing the
 --- screen at ground point (x, y): straight down that is just a call; tilted,
 --- it is drawn flat on the screen where (x, y) lands, the same size as it
---- would be straight down.
-function View.upright(x, y, fn)
+--- would be straight down. With `z` it is held that high off the ground
+--- (a name over someone's head).
+function View.upright(x, y, fn, z)
   if not (active and current) then
     fn(x, y)
     return
   end
   local cam = current.camera
-  local sx, sy = View.toScreen(x, y, 0, current.w, current.h, cam)
+  local sx, sy = View.toScreen(x, y, z or 0, current.w, current.h, cam)
   local s = cam.scale or 1
   love.graphics.push()
   love.graphics.origin()
@@ -170,6 +171,7 @@ end
 
 -- Vehicles ----------------------------------------------------------------
 
+View.PERSON_HEIGHT = 25 -- px someone on foot stands, tilted (person.lua)
 View.CAR_HEIGHT = 14 -- px a plain car's roof stands, tilted
 View.heights = {} -- vehicle id -> how high its roof was drawn this frame (police lights ride on it)
 

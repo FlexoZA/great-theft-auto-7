@@ -331,7 +331,7 @@ function Game:drawBodies(client)
       Body.draw(b.dx, b.dy, b.dangle, Car.colorFor(id), swing, Features.any("emptyHanded", client, id))
       View.upright(b.dx, b.dy, function(x, y)
         drawName(client, id, x, y - 30)
-      end)
+      end, View.PERSON_HEIGHT - 10) -- tilted, over their head
     end
   end
   love.graphics.setColor(1, 1, 1)

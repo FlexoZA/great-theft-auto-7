@@ -9,7 +9,8 @@
 -- both hands, a punch thrown with the right, a panic flings both arms up.
 --
 -- The figure is drawn in its own px, x forward, y to its right, z up, at
--- the flat person's size (17 across the shoulders, Body.SHOULDERS), 25 tall.
+-- the flat person's size (17 across the shoulders, Body.SHOULDERS), 25 tall
+-- (View.PERSON_HEIGHT).
 -- Whatever transform the caller drew under (a boss scaled up, a rider on a
 -- truck) carries over: it is read off the 2D transform, so a figure scaled
 -- up stands that much taller too.
@@ -202,16 +203,19 @@ local function build(look)
       decal(EYES, face, 0.6, 1.5, SHOULDER + 3, SHOULDER + 3.9),
     })),
   })
+  -- What covers the head sits on top of it, so it is drawn after it
+  -- (the bias); what hangs down the back stays behind the face.
   if look.hood then
-    add({ part(drum(look.hood, -0.5, 0, 3.6, 3.3, SHOULDER - 0.2, SHOULDER + 7), nil, 0.05) })
+    add({ part(drum(look.hood, -0.4, 0, 3.5, 3, SHOULDER + 4.2, SHOULDER + 7.2), nil, 2) })
+    add({ part(box(look.hood, -3.8, -0.4, -3.2, 3.2, SHOULDER - 0.2, SHOULDER + 5), nil, 0.04) })
   elseif look.hat then
-    add({ part(drum(look.hat, hx, 0, 3.2, 2.7, SHOULDER + 4.6, SHOULDER + 7.2), nil, 0.05) })
+    add({ part(drum(look.hat, hx, 0, 3.2, 2.7, SHOULDER + 4.6, SHOULDER + 7.2), nil, 2) })
     if look.brim then
-      add({ part(box(shade(look.hat, 0.8), 2, 5.2, -2.4, 2.4, SHOULDER + 4.6, SHOULDER + 5.2), nil, 0.06) })
+      add({ part(box(shade(look.hat, 0.8), 2, 5.2, -2.4, 2.4, SHOULDER + 4.6, SHOULDER + 5.2), nil, 2.1) })
     end
   else
     local hair = look.hair or Body.HAIR
-    add({ part(drum(hair, -0.3, 0, 3.2, 2.5, SHOULDER + 4.8, SHOULDER + 7), nil, 0.05) })
+    add({ part(drum(hair, -0.3, 0, 3.2, 2.5, SHOULDER + 4.8, SHOULDER + 7), nil, 2) })
     add({ part(box(hair, -3.3, -0.6, -2.6, 2.6, SHOULDER + 1.2, SHOULDER + 5), nil, 0.04) })
   end
   if look.gun then

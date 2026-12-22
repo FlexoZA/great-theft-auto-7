@@ -151,16 +151,25 @@ function Render.draw(camera)
   local left, top, right, bottom = View.rect(camera, w, h, 20)
   local t = Render.time
 
+  -- Far to near, so with the camera tilted the nearer stand in front.
+  local list = {}
   for id, p in pairs(Render.peds) do
+    if p.dx > left and p.dx < right and p.dy > top and p.dy < bottom then
+      list[#list + 1] = id
+    end
+  end
+  table.sort(list, function(a, b)
+    return Render.peds[a].dy < Render.peds[b].dy
+  end)
+  for _, id in ipairs(list) do
+    local p = Render.peds[id]
     local x, y = p.dx, p.dy
-    if x > left and x < right and y > top and y < bottom then
-      -- The stride: a walk, or a run when fleeing; still when frozen.
-      local swing = p.frozen and 0 or math.sin(t * (p.flee and 16 or 7) + p.bob) * (p.flee and 1.4 or 0.9)
-      Body.person(x, y, p.angle, swing, lookOf(id, p))
-      if p.frozen then
-        love.graphics.setColor(ICE[1], ICE[2], ICE[3], 0.35)
-        love.graphics.circle("fill", x, y, Body.SHOULDERS + 3, 12)
-      end
+    -- The stride: a walk, or a run when fleeing; still when frozen.
+    local swing = p.frozen and 0 or math.sin(t * (p.flee and 16 or 7) + p.bob) * (p.flee and 1.4 or 0.9)
+    Body.person(x, y, p.angle, swing, lookOf(id, p))
+    if p.frozen then
+      love.graphics.setColor(ICE[1], ICE[2], ICE[3], 0.35)
+      love.graphics.circle("fill", x, y, Body.SHOULDERS + 3, 12)
     end
   end
   love.graphics.setColor(1, 1, 1)
