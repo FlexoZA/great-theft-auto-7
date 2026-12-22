@@ -98,6 +98,7 @@
 -- Client only: nothing here touches the world.
 
 local Features = require("src.features")
+local View = require("src.view")
 local Layout = require("src.features.city-map.layout")
 local City17 = require("src.features.surroundings.city17")
 local GreyCity = require("src.features.surroundings.grey_city")
@@ -223,9 +224,7 @@ end
 --- What part of the world the camera sees, padded.
 local function view(camera)
   local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local hw, hh = w / 2 / s + 80, h / 2 / s + 80
-  return camera.x - hw, camera.y - hh, camera.x + hw, camera.y + hh
+  return View.rect(camera, w, h, 80)
 end
 
 --- Waves over the box (left, top, right, bottom): short crests on a grid

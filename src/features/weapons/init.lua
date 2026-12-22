@@ -205,6 +205,7 @@ local Damage = require("src.features.damage")
 local Bosses = require("src.features.bosses")
 local Icons = require("src.features.weapons.icons")
 local Features = require("src.features")
+local View = require("src.view")
 local Controls = require("src.controls")
 local Video = require("src.video")
 local Catalog = require("src.features.vehicles.catalog")
@@ -467,11 +468,7 @@ end
 local function mouseToWorld(camera, me)
   local mx, my = love.mouse.getPosition()
   local w, h = love.graphics.getDimensions()
-  local cx, cy, s = me.dx, me.dy, 1
-  if camera then
-    cx, cy, s = camera.x, camera.y, camera.scale or 1
-  end
-  return cx + (mx - w / 2) / s, cy + (my - h / 2) / s
+  return View.toWorld(mx, my, w, h, camera or { x = me.dx, y = me.dy, scale = 1 })
 end
 
 --- The gun bolted to a car of model `key` (vehicles' catalog `gun`), as a
