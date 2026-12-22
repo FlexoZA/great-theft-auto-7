@@ -15,6 +15,7 @@
 local Car = require("src.car")
 local Body = require("src.body")
 local Features = require("src.features")
+local View = require("src.features.tilt-camera.view")
 
 local Arrows = {
   name = "player-arrows",
@@ -124,8 +125,7 @@ function Arrows:drawHUD(client)
 
   --- A marker of `kind` on the edge towards world point (px, py), if it is off screen.
   local function pointAt(px, py, color, kind)
-    local sx = (px - camera.x) * scale + cx
-    local sy = (py - camera.y) * scale + cy
+    local sx, sy = View.toScreen(px, py, 0, w, h, camera)
     local offScreen = sx < -slackX or sx > w + slackX or sy < -slackY or sy > h + slackY
     if offScreen then
       local dx, dy = sx - cx, sy - cy

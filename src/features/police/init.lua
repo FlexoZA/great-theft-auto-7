@@ -56,6 +56,7 @@ local Render = require("src.features.police.render")
 local Vision = require("src.features.police.vision")
 local Pursuit = require("src.features.bots.pursuit")
 local Face = require("src.art.face")
+local View = require("src.features.tilt-camera.view")
 
 local Police = {
   name = "police",
@@ -170,16 +171,22 @@ local function drawLivery(c, chasing)
     love.graphics.circle("fill", c.dx + ox, c.dy + oy, 60)
   end
 
+  View.lift(View.heightOf(c)) -- on the roof, when the camera is tilted
   love.graphics.push()
   love.graphics.translate(c.dx, c.dy)
   love.graphics.rotate(c.dangle)
-  love.graphics.setColor(0.92, 0.92, 0.94)
-  love.graphics.rectangle("fill", -Car.WIDTH / 2, -Car.HEIGHT / 2, Car.WIDTH, Car.HEIGHT, 4)
-  love.graphics.setColor(0.10, 0.10, 0.14)
-  love.graphics.rectangle("fill", -8, -Car.HEIGHT / 2, 14, Car.HEIGHT) -- doors
-  love.graphics.rectangle("fill", -Car.WIDTH / 2 + 2, -Car.HEIGHT / 2 + 4, 6, Car.HEIGHT - 8) -- boot stripe
-  love.graphics.setColor(0.6, 0.8, 1)
-  love.graphics.rectangle("fill", 6, -Car.HEIGHT / 2 + 3, 10, Car.HEIGHT - 6) -- windscreen
+  if View.tilted() then
+    -- The car is a white 3D model; only the siren bar goes on, over its roof.
+    love.graphics.translate(-4, 0)
+  else
+    love.graphics.setColor(0.92, 0.92, 0.94)
+    love.graphics.rectangle("fill", -Car.WIDTH / 2, -Car.HEIGHT / 2, Car.WIDTH, Car.HEIGHT, 4)
+    love.graphics.setColor(0.10, 0.10, 0.14)
+    love.graphics.rectangle("fill", -8, -Car.HEIGHT / 2, 14, Car.HEIGHT) -- doors
+    love.graphics.rectangle("fill", -Car.WIDTH / 2 + 2, -Car.HEIGHT / 2 + 4, 6, Car.HEIGHT - 8) -- boot stripe
+    love.graphics.setColor(0.6, 0.8, 1)
+    love.graphics.rectangle("fill", 6, -Car.HEIGHT / 2 + 3, 10, Car.HEIGHT - 6) -- windscreen
+  end
 
   -- Siren bar on the roof, spanning the car's width.
   love.graphics.setColor(0.08, 0.08, 0.12)
@@ -204,7 +211,19 @@ local function drawLivery(c, chasing)
     end
   end
   love.graphics.pop()
+  View.lift(0)
   love.graphics.setColor(1, 1, 1)
+end
+
+local LIVERY = { 0.92, 0.92, 0.94 }
+
+--- A patrol car's sides are white like its livery, for a tilted camera
+--- standing it up (tilt-camera's `vehicleBody`).
+function Police:vehicleBody(_client, c)
+  if c.driver and self.units[c.driver] then
+    return { length = Car.WIDTH, width = Car.HEIGHT, height = View.CAR_HEIGHT, color = LIVERY, shape = "car" }
+  end
+  return nil
 end
 
 --- Officers go under the cars, like the crowd: they are on the road, not
@@ -213,11 +232,8 @@ end
 --- drawing when its owner is near enough to the camera for it to show;
 --- one whose owner is chasing or has drawn a gun strobes red and blue.
 local function drawCones(client, camera)
-  local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local reach = (math.sqrt(w * w + h * h) / 2) / s
   local function near(x, y, range)
-    return (x - camera.x) ^ 2 + (y - camera.y) ^ 2 <= (reach + range) ^ 2
+    return View.onScreen(camera, x, y, range)
   end
   for id, u in pairs(Police.units) do
     local c = client:vehicleOf(id)
@@ -300,7 +316,9 @@ function Police:drawAboveCars(client)
       x, y = o and o.dx, o and o.dy
     end
     if x then
-      drawRemark(x, y, r.text, math.min(1, r.t * 2))
+      View.upright(x, y, function(ux, uy)
+        drawRemark(ux, uy, r.text, math.min(1, r.t * 2))
+      end)
     end
   end
   love.graphics.setColor(1, 1, 1)

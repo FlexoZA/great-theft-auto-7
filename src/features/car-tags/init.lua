@@ -10,6 +10,7 @@
 
 local UI = require("src.ui")
 local Car = require("src.car")
+local View = require("src.features.tilt-camera.view")
 
 local Tags = {
   name = "car-tags",
@@ -25,7 +26,9 @@ function Tags:drawAboveCars(client)
     local owner = c.owner and not c.driver and client:nameOf(c.owner)
     if owner then
       love.graphics.setColor(1, 1, 1, c.owner == client.myId and self.alpha + 0.2 or self.alpha)
-      love.graphics.printf(owner .. "'s", c.dx - 60, c.dy - self.lift, 120, "center")
+      View.upright(c.dx, c.dy, function(x, y)
+        love.graphics.printf(owner .. "'s", x - 60, y - self.lift, 120, "center")
+      end)
     end
   end
   love.graphics.setColor(1, 1, 1)

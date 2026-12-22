@@ -9,4 +9,5 @@ return {
   engine = "v8",
   turning = 2.4,
   length = 50,
+  shape = "suv",
 }

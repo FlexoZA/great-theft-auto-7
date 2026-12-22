@@ -978,6 +978,37 @@ local function drawPad(plot, owner, b, lit)
   love.graphics.setLineWidth(1)
 end
 
+local HALL_HEIGHT = 64 -- px, a factory hall's walls when the camera is tilted
+
+--- The halls standing on their plots, for a tilted camera (tilt-camera's
+--- `standing` convention): the hall's walls, with its roof and what is on it
+--- lifted to the top. A service building (the garage, the hangout) says
+--- where its hall is through its feature's `hall(b, kind, r)`: x, y, w, h,
+--- roof colour and a function drawing the roof. Ruins and the open yards
+--- (parking, quarry, oil) stay on the ground.
+function Buildings:standing(_client, add)
+  for id, b in pairs(self.buildings) do
+    local plot = plotById(id)
+    local kind = Kinds.byKey[b.kind]
+    if plot and kind and not ruined(b) then
+      local r = footprint(plot)
+      local runner = kind.service and Features.byName[kind.service]
+      local hx, hy, hw, hh, color, roof
+      if runner and runner.hall then
+        hx, hy, hw, hh, color, roof = runner:hall(b, kind, r)
+      elseif not kind.service then
+        hx, hy, hw, hh, color = Render.hallBox(kind, r)
+        roof = function()
+          Render.hall(b, kind, r, time)
+        end
+      end
+      if hx then
+        add({ x = hx, y = hy, w = hw, h = hh, height = HALL_HEIGHT, color = color, roof = roof })
+      end
+    end
+  end
+end
+
 function Buildings:drawBelowCars()
   for id, b in pairs(self.buildings) do
     local plot = plotById(id)

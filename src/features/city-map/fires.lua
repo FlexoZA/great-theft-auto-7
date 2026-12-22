@@ -4,6 +4,7 @@
 -- the clock and each fire's seed, so it needs no state and no messages.
 
 local Features = require("src.features")
+local View = require("src.features.tilt-camera.view")
 
 local Fires = {
   burnTime = 2, -- seconds you burn on after walking into one
@@ -23,9 +24,7 @@ local function inView(f, camera, margin)
   if not camera then
     return true
   end
-  local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  return math.abs(f.x - camera.x) < w / 2 / s + margin and math.abs(f.y - camera.y) < h / 2 / s + margin
+  return View.onScreen(camera, f.x, f.y, margin)
 end
 
 --- The light it throws on the ground, breathing.

@@ -1,6 +1,7 @@
 -- Video settings: display mode, window size and vsync, persisted through
 -- src/settings.lua and applied with love.window.setMode. Also home to the
--- small display toggles other code reads (show FPS, screen shake, scanlines).
+-- small display toggles other code reads (show FPS, screen shake, scanlines,
+-- camera tilt).
 
 local Settings = require("src.settings")
 
@@ -23,6 +24,7 @@ Video.DEFAULTS = {
   showFps = true,
   screenShake = true,
   scanlines = true,
+  cameraTilt = true, -- the camera leans back 45 degrees where a map allows (src/features/tilt-camera)
 }
 
 function Video.get(key)

@@ -1464,6 +1464,18 @@ function Quests:drawBelowCars()
   end
 end
 
+--- The Jobs building's roof, for a tilted camera standing up building `b`
+--- (city-map's `dressBuilding` convention).
+function Quests:dressBuilding(_client, b)
+  local jobs = self:jobs()
+  if jobs and jobs.x == b.x and jobs.y == b.y then
+    return function()
+      Jobs.drawRoof(jobs, fillStar, time)
+    end
+  end
+  return nil
+end
+
 --- At night (the night feature), every star on this map glows so it can be found.
 function Quests:drawNightLights(_client, _camera, glow)
   local city = cityMap()

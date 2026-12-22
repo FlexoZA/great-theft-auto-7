@@ -24,6 +24,7 @@ local Features = require("src.features")
 local Corpses = require("src.features.corpses")
 local Horde = require("src.features.open-borders.horde")
 local Fire = require("src.features.open-borders.fire")
+local View = require("src.features.tilt-camera.view")
 
 local OpenBorders = { name = "open-borders" }
 
@@ -337,9 +338,7 @@ local function onScreen(camera, x, y, pad)
   if not camera then
     return true
   end
-  local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  return math.abs(x - camera.x) <= w / 2 / s + pad and math.abs(y - camera.y) <= h / 2 / s + pad
+  return View.onScreen(camera, x, y, pad)
 end
 
 function OpenBorders:drawBelowCars(_client, camera)

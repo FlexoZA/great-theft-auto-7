@@ -70,6 +70,7 @@ local BuildingKinds = require("src.features.buildings.kinds")
 local ArmorKinds = require("src.features.armor.kinds")
 local GearKinds = require("src.features.gear.kinds")
 local Render = require("src.features.buildings.render")
+local View = require("src.features.tilt-camera.view")
 
 local Pickups = {
   name = "pickups",
@@ -637,14 +638,18 @@ end
 function Pickups:drawAboveCars()
   for _, it in pairs(self.items) do
     if isNew(it) then
-      drawRewardTag(it.x, it.y, time)
+      View.upright(it.x, it.y, function(x, y)
+        drawRewardTag(x, y, time)
+      end)
     end
   end
   love.graphics.setFont(UI.fonts.body)
   for _, f in ipairs(self.floats) do
     local c = f.color
     love.graphics.setColor(c[1], c[2], c[3], math.min(1, f.t))
-    love.graphics.printf(f.text, f.x - 100, f.y, 200, "center")
+    View.upright(f.x, f.y, function(x, y)
+      love.graphics.printf(f.text, x - 100, y, 200, "center")
+    end)
   end
   love.graphics.setColor(1, 1, 1)
 end

@@ -5,6 +5,7 @@
 local Body = require("src.body")
 local Drawn = require("src.features.drawn")
 local Features = require("src.features")
+local View = require("src.features.tilt-camera.view")
 
 local Render = {
   peds = {}, -- id -> { x, y, dx, dy, angle, flee, frozen, bob }
@@ -147,10 +148,7 @@ end
 --- Draws every pedestrian inside the view, each the core's person in their look.
 function Render.draw(camera)
   local w, h = love.graphics.getDimensions()
-  local scale = camera.scale or 1
-  local halfW, halfH = w / (2 * scale) + 20, h / (2 * scale) + 20
-  local left, right = camera.x - halfW, camera.x + halfW
-  local top, bottom = camera.y - halfH, camera.y + halfH
+  local left, top, right, bottom = View.rect(camera, w, h, 20)
   local t = Render.time
 
   for id, p in pairs(Render.peds) do

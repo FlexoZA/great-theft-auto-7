@@ -14,4 +14,5 @@ return {
   length = 52,
   boost = { speed = 2, accel = 1.5, seconds = 3, refill = 5 },
   gun = "ak47", -- bolted on: the driver fires it (endless rounds, still reloaded), not their own
+  shape = "buggy",
 }

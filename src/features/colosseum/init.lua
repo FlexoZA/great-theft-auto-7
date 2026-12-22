@@ -49,6 +49,7 @@ local Stands = require("src.features.colosseum.stands")
 local Theme = require("src.features.colosseum.theme")
 local Water = require("src.features.colosseum.water")
 local Waves = require("src.features.colosseum.waves")
+local View = require("src.features.tilt-camera.view")
 
 local Colosseum = {
   name = "colosseum",
@@ -185,7 +186,8 @@ end
 --- The stage the site is at now; the canvas and the cranes follow it.
 local function refresh(s)
   local done, total = progress()
-  if baked and baked.site == s and baked.done == done and baked.total == total then
+  local standing = View.tilted()
+  if baked and baked.site == s and baked.done == done and baked.total == total and baked.standing == standing then
     return
   end
   plan = Look.plan(done, total)
@@ -194,9 +196,9 @@ local function refresh(s)
     canvas = love.graphics.newCanvas(s.w + 2 * Look.MARGIN, s.h + 2 * Look.MARGIN)
   end
   if canvas then
-    Look.bake(canvas, s, plan)
+    Look.bake(canvas, s, plan, standing)
   end
-  baked = { site = s, done = done, total = total }
+  baked = { site = s, done = done, total = total, standing = standing }
 end
 
 function Colosseum:update(dt, client)
@@ -225,10 +227,9 @@ local function inView(s, camera)
   if not camera then
     return true
   end
-  local k = camera.scale or 1
-  local vw, vh = love.graphics.getWidth() / 2 / k + 400, love.graphics.getHeight() / 2 / k + 400
-  local cx, cy = s.x + s.w / 2, s.y + s.h / 2
-  return math.abs(cx - camera.x) < vw + s.w / 2 and math.abs(cy - camera.y) < vh + s.h / 2
+  local w, h = love.graphics.getDimensions()
+  local x0, y0, x1, y1 = View.rect(camera, w, h, 400)
+  return s.x + s.w > x0 and s.x < x1 and s.y + s.h > y0 and s.y < y1
 end
 
 local function borderline()
@@ -239,9 +240,7 @@ end
 --- What the camera sees, world px: { left, top, right, bottom }.
 local function view(camera)
   local w, h = love.graphics.getDimensions()
-  local k = camera and camera.scale or 1
-  local cx, cy = camera and camera.x or 0, camera and camera.y or 0
-  return { cx - w / 2 / k, cy - h / 2 / k, cx + w / 2 / k, cy + h / 2 / k }
+  return { View.rect(camera or { x = 0, y = 0, scale = 1 }, w, h, 0) }
 end
 
 function Colosseum:drawBelowCars(_client, camera)
@@ -271,13 +270,44 @@ function Colosseum:drawAboveCars(_client, camera)
     return
   end
   local b = borderline()
-  if b and #cranes > 0 then
+  if b and #cranes > 0 and not View.tilted() then -- tilted, they stand up with the rest (standing)
     b:drawSiteCranes(cranes, false)
   end
   if plan.finished then
     Look.drawFlags(s, time)
   end
   love.graphics.setColor(1, 1, 1)
+end
+
+local CRANE_HEIGHT = 190 -- px up the mast to the jib, tilted
+local MAST = { 0.95, 0.76, 0.19 }
+
+--- What stands up on the site, for a tilted camera (tilt-camera's
+--- `standing` convention): the ring as far as it has got, and each tower
+--- crane on its mast with the jib swinging at the top.
+function Colosseum:standing(_client, add)
+  local s = site()
+  if not (s and plan and baked and baked.standing) then
+    return
+  end
+  add({
+    x = s.x, y = s.y, w = s.w, h = s.h,
+    sortY = s.y + s.h / 2,
+    draw = function()
+      Look.drawStanding(s, plan, View.lift)
+    end,
+  })
+  local b = borderline()
+  for _, c in ipairs(b and cranes or {}) do
+    add({
+      x = c.x - 7, y = c.y - 7, w = 14, h = 14,
+      height = CRANE_HEIGHT,
+      color = MAST,
+      roof = function()
+        b:drawSiteCranes({ c }, false, true)
+      end,
+    })
+  end
 end
 
 --- The wave in the arena, top middle: its number and name, then how many

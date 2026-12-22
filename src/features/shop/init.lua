@@ -69,6 +69,7 @@ local Sounds = require("src.features.shop.sounds")
 local Tiers = require("src.features.tiers")
 local Layout = require("src.features.city-map.layout")
 local Storefront = require("src.features.quests.storefront")
+local View = require("src.features.tilt-camera.view")
 
 local Shop = {
   name = "shop",
@@ -451,18 +452,11 @@ end
 --- beside it (quests/storefront.lua): a green bag on the roof, its sign, an
 --- OPEN sign in the window, fruit and a cart outside, and the glowing
 --- square by the door where the shop opens.
-function Shop:drawBelowCars()
-  local shop = self:here()
-  if not shop then
-    return
-  end
+--- The shop's roof and front: the storefront, the bag on the roof, its
+--- sign and the OPEN sign in the window.
+function Shop:drawRoof(shop)
   local c = GREEN_SIGN
   Storefront.draw(shop, STYLE, time)
-  Storefront.front(shop, function(W, D)
-    local y = Storefront.outside(D)
-    crates(-W / 2 + 14, y)
-    cart(W / 2 - 14, y + 2)
-  end)
   local ex, ey, r = Storefront.emblem(shop, 34)
   drawBag(ex, ey - r * 0.2, r * 0.85, c)
   love.graphics.setColor(1, 1, 1, 0.85)
@@ -470,6 +464,34 @@ function Shop:drawBelowCars()
   love.graphics.printf("$", ex - 20, ey - 2, 40, "center")
   Storefront.sign(shop, "SHOP", c)
   openSign(shop)
+end
+
+--- The shop's roof, for a tilted camera standing up building `b` (city-map's
+--- `dressBuilding` convention).
+function Shop:dressBuilding(_client, b)
+  local shop = self:here()
+  if shop and shop.x == b.x and shop.y == b.y then
+    return function()
+      self:drawRoof(shop)
+    end
+  end
+  return nil
+end
+
+function Shop:drawBelowCars()
+  local shop = self:here()
+  if not shop then
+    return
+  end
+  local c = GREEN_SIGN
+  if not View.tilted() then -- tilted, the roof is lifted onto the building (dressBuilding)
+    self:drawRoof(shop)
+  end
+  Storefront.front(shop, function(W, D)
+    local y = Storefront.outside(D)
+    crates(-W / 2 + 14, y)
+    cart(W / 2 - 14, y + 2)
+  end)
   -- The square by the door.
   local lit = self.near ~= nil
   local pulse = lit and 0.6 + 0.4 * math.abs(math.sin(time * 4)) or 0.5 + 0.5 * math.sin(time * 2.5)

@@ -21,6 +21,7 @@ local AbilityKinds = require("src.features.abilities.kinds")
 local AbilityIcons = require("src.features.abilities.icons")
 local Catalog = require("src.features.vehicles.catalog")
 local Tiers = require("src.features.tiers")
+local View = require("src.features.tilt-camera.view")
 
 local Render = {}
 
@@ -585,15 +586,13 @@ local function hallOf(kind, r)
   return r.x + 12, r.y + 12, r.w - 24 - (siloW > 0 and siloW + 12 or 0), math.floor(r.h * 0.58), siloW
 end
 
-local function factory(b, kind, r, time)
+--- The hall's roof and what is on it: skylights along the back, the units
+--- beside them, the chimney, the emblem and the name plate. Drawn on the
+--- ground straight down, and lifted onto the hall's walls by tilt-camera
+--- when the camera is tilted (`Render.hallBox`).
+function Render.hall(b, kind, r, time)
   local look = FACTORIES[kind.key] or FACTORIES.ammo
-  local list = Kinds.hopperList(kind)
-  slabs(r.x, r.y, r.w, r.h, CONCRETE, 32)
-  box(r.x, r.y, r.w, 3, shade(CONCRETE, 1.15))
-  box(r.x, r.y, 3, r.h, shade(CONCRETE, 1.15))
-
-  -- The hall, with room down the right for the silos.
-  local hx, hy, hw, hh, siloW = hallOf(kind, r)
+  local hx, hy, hw, hh = hallOf(kind, r)
   roof(hx, hy, hw, hh, look.roof)
   -- Skylights along the back, the units beside them and the chimney.
   local n = math.max(2, math.floor((hw - 90) / 44))
@@ -619,6 +618,37 @@ local function factory(b, kind, r, time)
   emblem(kind.key, 0, 0)
   love.graphics.pop()
   namePlate(ex, hy + hh - 30, look.name, look.accent)
+end
+
+--- The hall of a factory of `kind` on footprint `r` as a box that stands
+--- up, for a tilted camera: x, y, w, h and its roof colour; nil for what
+--- has no hall (the parking, the quarry, the oil well).
+local NO_HALL = { parking = true, quarry = true, oil = true } -- the open yards
+
+function Render.hallBox(kind, r)
+  if NO_HALL[kind.key] then
+    return nil
+  end
+  local look = FACTORIES[kind.key] or FACTORIES.ammo
+  local hx, hy, hw, hh = hallOf(kind, r)
+  return hx, hy, hw, hh, look.roof
+end
+
+local function factory(b, kind, r, time)
+  local look = FACTORIES[kind.key] or FACTORIES.ammo
+  local list = Kinds.hopperList(kind)
+  slabs(r.x, r.y, r.w, r.h, CONCRETE, 32)
+  box(r.x, r.y, r.w, 3, shade(CONCRETE, 1.15))
+  box(r.x, r.y, 3, r.h, shade(CONCRETE, 1.15))
+
+  -- The hall, with room down the right for the silos: its roof on the
+  -- ground, or only its shadow while tilt-camera stands it up.
+  local hx, hy, hw, hh, siloW = hallOf(kind, r)
+  if View.tilted() then
+    box(hx + 6, hy + 6, hw, hh, { 0, 0, 0 }, 0.3)
+  else
+    Render.hall(b, kind, r, time)
+  end
   -- The loading dock along the front: doors, open while a batch is on.
   local front = hy + hh
   local doors = math.max(2, math.min(4, math.floor(hw / 70)))

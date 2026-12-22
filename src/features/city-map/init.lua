@@ -49,6 +49,7 @@ local Layout = require("src.features.city-map.layout")
 local Collision = require("src.features.city-map.collision")
 local Render = require("src.features.city-map.render")
 local Fires = require("src.features.city-map.fires")
+local View = require("src.features.tilt-camera.view")
 
 local CityMap = {
   name = "city-map",
@@ -486,7 +487,16 @@ function CityMap:redraw()
   if self.canvas then
     self.canvas:release()
   end
+  if self.ground then
+    self.ground:release()
+    self.ground = nil
+  end
   self.canvas = Render.build(self.map)
+  -- A map the camera tilts over gets a second canvas without what stands
+  -- up (tilt-camera draws that), and the first keeps the roofs it lifts.
+  if View.maps[self.current] then
+    self.ground = Render.build(self.map, true)
+  end
   drawnMap, drawnVersion = self.map, self.map.version
   print(("city-map: %d buildings, %d trees, %d blocks; canvas built in %.2fs"):format(
     #self.map.buildings, #self.map.trees, #self.map.blocks, love.timer.getTime() - started))
@@ -507,8 +517,72 @@ end
 
 function CityMap:drawBelowCars(_client, camera)
   if self.canvas then
-    Render.draw(self.map, self.canvas)
+    Render.draw(self.map, View.tilted() and self.ground or self.canvas)
     Render.drawFountains(self.map, love.timer.getTime(), camera)
+  end
+end
+
+local TRUNK = { 0.36, 0.26, 0.17 }
+local TREE_HEIGHT = 30 -- px from the ground to the crown, tilted
+local LOW, HIGH = 70, 230 -- px, the lowest and the tallest building, tilted
+local roofQuads = setmetatable({}, { __mode = "k" }) -- building -> { canvas, quad }
+
+--- The same number in 0..1 for `i` every time.
+local function hash(i)
+  local v = math.sin(i * 12.9898 + 78.233) * 43758.5453
+  return v - math.floor(v)
+end
+
+--- The roof another feature puts on building `b` (the hospital, the Jobs
+--- building, the shop, the gym: the `dressBuilding` convention), or nil.
+local function dressing(client, b)
+  for _, f in ipairs(Features.list) do
+    local fn = f.dressBuilding and f:dressBuilding(client, b)
+    if fn then
+      return fn
+    end
+  end
+  return nil
+end
+
+--- What stands up on this map, for a tilted camera (tilt-camera's
+--- `standing` convention): every building, as tall as its number says,
+--- wearing the roof the canvas already has for it (or the one a feature
+--- dresses it in), and every tree on its trunk. Only on a map the view
+--- tilts over.
+function CityMap:standing(client, add)
+  local map, canvas = self.map, self.canvas
+  if not (canvas and self.ground and View.maps[self.current]) then
+    return
+  end
+  for i, b in ipairs(map.buildings) do
+    local q = roofQuads[b]
+    if not q or q.canvas ~= canvas then
+      q = { canvas = canvas, quad = love.graphics.newQuad((b.x - map.left) / 2, (b.y - map.top) / 2, b.w / 2,
+        b.h / 2, canvas:getDimensions()) }
+      roofQuads[b] = q
+    end
+    add({
+      x = b.x, y = b.y, w = b.w, h = b.h,
+      height = math.floor(LOW + (HIGH - LOW) * hash(i) ^ 1.5),
+      color = b.color,
+      windows = true,
+      roof = dressing(client, b) or function()
+        love.graphics.setColor(1, 1, 1)
+        love.graphics.draw(canvas, q.quad, b.x, b.y, 0, 2, 2)
+      end,
+    })
+  end
+  for _, t in ipairs(map.trees) do
+    add({
+      x = t.x - 3, y = t.y - 3, w = 6, h = 6,
+      height = TREE_HEIGHT,
+      color = TRUNK,
+      sortY = t.y + (t.r or 24),
+      roof = function()
+        Render.treeTop(t)
+      end,
+    })
   end
 end
 

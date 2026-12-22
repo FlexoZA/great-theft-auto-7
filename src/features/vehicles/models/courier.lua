@@ -14,4 +14,5 @@ return {
   length = 50,
   time = 90,
   gun = "minigun", -- bolted on: the driver fires it (endless rounds, still reloaded), not their own
+  shape = "van",
 }

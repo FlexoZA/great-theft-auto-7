@@ -369,6 +369,46 @@ couple of small conventions rather than requiring each other:
   draws a cone (police, d-day, the Combine, the Suppressors) skips it when
   `Features.any("hideSightCones")` is true; the Hunters' alone always shows.
   It only changes the picture; who sees whom is up to the host as before.
+- `feature:standing(client, add)`: what stands up when the camera is tilted
+  (tilt-camera). Call `add(box)` once per thing, each frame: `box` is
+  `{ x, y, w, h, height, color, roof, windows?, sortY? }`, world px, `roof()`
+  drawing its top in world coordinates (it is lifted `height` px onto the
+  walls), `windows` asking for rows of windows, `sortY` where it sits for
+  far-to-near order (default its bottom edge). Something that is not a box
+  (the Colosseum's ring) passes `draw()` instead of `height`, `color` and
+  `roof`, and draws itself in world coordinates through `View.lift` and
+  meshes with a `VertexHeight` attribute. Leave what you hand over out
+  of what you draw on the ground while `View.tilted()`. The city's buildings
+  and trees (city-map), the factory halls (buildings) and the Colosseum's ring and
+  cranes (colosseum) answer it.
+- `feature:dressBuilding(client, b)`: a feature that draws its own look over
+  one of the city's buildings (the hospital, the Jobs building, the shop, the
+  gym) returns a function drawing that look's roof when `b` is its building,
+  else nil. A tilted camera lifts it onto `b`'s walls instead of the city's
+  own roof, so the feature leaves its roof out of `drawBelowCars` while
+  `View.tilted()` and draws only what is on the ground. A service building on
+  a plot (garage, gang-hangout) answers `hall(b, kind, r)` for buildings'
+  `standing` instead: x, y, w, h, roof colour and its roof's drawing.
+- `feature:vehicleBody(client, c)`: how car `c` stands up when the camera is
+  tilted: `{ length, width, height, color }` in world px, or nil to leave it
+  to the next feature (vehicles answers for its models, police for patrol
+  cars; a plain car is a `View.CAR_HEIGHT` box in its colour). The core draws
+  the sides as a box and lifts the car's usual picture onto them. A body with
+  `shape` set (a key of `Model.shapes` in `tilt-camera/model.lua`: car,
+  hatchback, suv, buggy, pickup, van, minibus, bus, reefer, tanker, tractor,
+  semi, dump, bike) is drawn as that 3D model instead, in its colour, and
+  stands as tall as the shape was made unless `height` is given. A vehicle
+  model picks one with `shape` in its stats file; something
+  drawn on a car's roof (the patrol cars' livery) lifts itself with
+  `View.lift(View.heightOf(c))`.
+- The tilted view (`src/features/tilt-camera/view.lua`): anything that turns
+  the mouse into a world point, or culls against the window's size, asks it
+  instead: `View.toWorld(sx, sy, w, h, camera)`, `View.toScreen(x, y, z, w, h,
+  camera)`, `View.rect(camera, w, h, pad)`, `View.onScreen(camera, x, y,
+  pad)`. Straight down they give the old answers. Text and bars that should
+  face the screen are drawn through `View.upright(x, y, fn)`. Only the maps in
+  `View.maps` tilt (the city, for now); add a map there once what stands up
+  on it answers `standing`.
 - `feature:blocksPoint(x, y)`: return true when a point is inside something
   solid: nobody walks or drives there. Every walker, brain and spawn check
   asks it.

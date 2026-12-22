@@ -5,6 +5,7 @@
 local Body = require("src.body")
 local Drawn = require("src.features.drawn")
 local Officers = require("src.features.police.officers")
+local View = require("src.features.tilt-camera.view")
 
 local Render = {
   officers = {}, -- id -> { x, y, dx, dy, angle, alert, hp, bob }
@@ -93,15 +94,12 @@ end
 --- `flash` is the feature's shared strobe clock, so the radio light on a
 --- hunting officer blinks in time with the patrol cars' lights.
 function Render.draw(camera, flash)
-  local w, h = love.graphics.getDimensions()
-  local scale = camera.scale or 1
-  local halfW, halfH = w / (2 * scale) + 30, h / (2 * scale) + 30
   local t = Render.time
   local phase = math.floor(flash * 9) % 2 == 0
 
   for _, o in pairs(Render.officers) do
     local x, y = o.dx, o.dy
-    if math.abs(x - camera.x) < halfW and math.abs(y - camera.y) < halfH then
+    if View.onScreen(camera, x, y, 30) then
       local fx, fy = math.cos(o.angle), math.sin(o.angle)
       local swing = math.sin(t * (o.running and 15 or 7) + o.bob) * (o.running and 1.4 or 0.9)
       LOOK.gun = o.alert

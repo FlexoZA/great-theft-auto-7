@@ -21,6 +21,7 @@ local Audio = require("src.audio")
 local Video = require("src.video")
 local Controls = require("src.controls")
 local SettingsPanel = require("src.settings_panel")
+local View = require("src.features.tilt-camera.view")
 
 local Game = {}
 
@@ -296,13 +297,24 @@ end
 --- whose driver is hidden is left out altogether.
 function Game:drawVehicles(client)
   love.graphics.setFont(UI.fonts.small)
+  local list = {}
   for _, c in pairs(client.vehicles) do
+    list[#list + 1] = c
+  end
+  table.sort(list, function(a, b) -- far to near, for a tilted camera
+    return a.dy < b.dy
+  end)
+  for _, c in ipairs(list) do
     if not hidden(client, c.driver) then
-      if not Features.any("drawVehicle", client, c) then
-        Car.draw(c.dx, c.dy, c.dangle, Car.paletteColor(c.color))
-      end
+      View.drawVehicle(client, c, function()
+        if not Features.any("drawVehicle", client, c) then
+          Car.draw(c.dx, c.dy, c.dangle, Car.paletteColor(c.color))
+        end
+      end)
       if c.driver then
-        drawName(client, c.driver, c.dx, c.dy - Car.HEIGHT - 18)
+        View.upright(c.dx, c.dy, function(x, y)
+          drawName(client, c.driver, x, y - Car.HEIGHT - 18)
+        end)
       end
     end
   end
@@ -317,7 +329,9 @@ function Game:drawBodies(client)
     if not hidden(client, id) then
       local swing = math.sin(t * (b.running and 16 or 8) + (b.bob or 0)) * (b.running and 1.5 or 0.9)
       Body.draw(b.dx, b.dy, b.dangle, Car.colorFor(id), swing, Features.any("emptyHanded", client, id))
-      drawName(client, id, b.dx, b.dy - 30)
+      View.upright(b.dx, b.dy, function(x, y)
+        drawName(client, id, x, y - 30)
+      end)
     end
   end
   love.graphics.setColor(1, 1, 1)
@@ -331,10 +345,12 @@ function Game:drawWorld(client, w, h, camera)
   love.graphics.translate(math.floor(w / 2), math.floor(h / 2))
   love.graphics.scale(camera.scale or 1)
   love.graphics.translate(-math.floor(camera.x), -math.floor(camera.y))
+  View.begin(w, h, camera)
   Features.call("drawBelowCars", client, camera)
   self:drawVehicles(client)
   self:drawBodies(client)
   Features.call("drawAboveCars", client, camera)
+  View.finish()
   love.graphics.pop()
 end
 

@@ -69,6 +69,7 @@ local Controls = require("src.controls")
 local Car = require("src.car")
 local Body = require("src.body")
 local UI = require("src.ui")
+local View = require("src.features.tilt-camera.view")
 
 local OnFoot = {
   name = "on-foot",
@@ -258,8 +259,8 @@ end
 function OnFoot:cursorAngle(x, y)
   local mx, my = love.mouse.getPosition()
   local w, h = love.graphics.getDimensions()
-  local s = self.view.scale ~= 0 and self.view.scale or 1
-  return math.atan2(self.view.y + (my - h / 2) / s - y, self.view.x + (mx - w / 2) / s - x)
+  local wx, wy = View.toWorld(mx, my, w, h, self.view)
+  return math.atan2(wy - y, wx - x)
 end
 
 --- A car nobody is driving, close enough to climb into, on a map where I may.

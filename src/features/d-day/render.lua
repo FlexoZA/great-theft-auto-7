@@ -12,6 +12,7 @@ local Major = require("src.features.d-day.major")
 local Stamina = require("src.features.bosses.stamina")
 local BossBar = require("src.features.bosses.bar")
 local Screen = require("src.features.d-day.screen")
+local View = require("src.features.tilt-camera.view")
 
 local Render = {}
 
@@ -81,10 +82,7 @@ end
 
 --- Is (x, y) within `pad` px of the visible part of the world?
 local function onScreen(camera, x, y, pad)
-  local w, h = love.graphics.getDimensions()
-  local s = camera and camera.scale or 1
-  local hw, hh = w / (2 * s) + pad, h / (2 * s) + pad
-  return not camera or (math.abs(x - camera.x) < hw and math.abs(y - camera.y) < hh)
+  return View.onScreen(camera, x, y, pad)
 end
 
 function Render.below(D, camera, time)

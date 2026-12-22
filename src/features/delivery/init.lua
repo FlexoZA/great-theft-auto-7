@@ -63,6 +63,7 @@ local Traffic = require("src.features.bots.traffic")
 local Layout = require("src.features.city-map.layout")
 local Hire = require("src.features.delivery.hire")
 local Route = require("src.features.delivery.route")
+local View = require("src.features.tilt-camera.view")
 
 local Delivery = {
   name = "delivery",
@@ -290,7 +291,9 @@ function Delivery:drawAboveCars(client)
   for id, u in pairs(self.units) do
     local x, y = client:pose(id)
     if x then
-      drawLoad(u.cargo, x, y + 42, 1)
+      View.upright(x, y, function(ux, uy)
+        drawLoad(u.cargo, ux, uy + 42, 1)
+      end)
       if u.owner == client.myId then
         love.graphics.setFont(UI.fonts.small)
         local text = Hire.states[u.state] or u.state

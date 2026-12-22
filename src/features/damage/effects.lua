@@ -4,6 +4,7 @@
 -- gibs). The damage feature (init.lua) feeds it and draws it.
 
 local UI = require("src.ui")
+local View = require("src.features.tilt-camera.view")
 
 local Effects = {
   numbers = {}, -- { key, x, y, amount, dtype, t }: floating damage numbers, newest last
@@ -231,20 +232,22 @@ function Effects.drawNumbers(colorOf, scale)
     local k = 1 - n.t / Effects.numberTime -- 0 when it appears, 1 as it goes
     local text = ("%d"):format(math.max(1, math.floor(n.amount + 0.5)))
     local w = font:getWidth(text)
-    local x, y = n.x, n.y - 42 - k * Effects.numberRise -- over the name, not on it
+    local rise = 42 + k * Effects.numberRise -- over the name, not on it
     local alpha = math.min(1, n.t / (Effects.numberTime * 0.4))
     local pop = 1 + 0.35 * math.max(0, 1 - k * 5) -- a little bigger the moment it lands
-    love.graphics.push()
-    love.graphics.translate(x, y)
-    love.graphics.scale(s * pop)
-    love.graphics.setColor(0, 0, 0, 0.7 * alpha)
-    for _, o in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
-      love.graphics.print(text, -w / 2 + o[1], o[2])
-    end
-    local c = colorOf(n.dtype)
-    love.graphics.setColor(c[1], c[2], c[3], alpha)
-    love.graphics.print(text, -w / 2, 0)
-    love.graphics.pop()
+    View.upright(n.x, n.y, function(x, y)
+      love.graphics.push()
+      love.graphics.translate(x, y - rise)
+      love.graphics.scale(s * pop)
+      love.graphics.setColor(0, 0, 0, 0.7 * alpha)
+      for _, o in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
+        love.graphics.print(text, -w / 2 + o[1], o[2])
+      end
+      local c = colorOf(n.dtype)
+      love.graphics.setColor(c[1], c[2], c[3], alpha)
+      love.graphics.print(text, -w / 2, 0)
+      love.graphics.pop()
+    end)
   end
   love.graphics.setColor(1, 1, 1)
 end

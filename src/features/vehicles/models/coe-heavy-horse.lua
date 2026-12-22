@@ -12,4 +12,5 @@ return {
   length = 54,
   time = 60,
   inputs = { iron = 7, minerals = 3, copper = 3, oil = 3, plastic = 2 },
+  shape = "tractor",
 }

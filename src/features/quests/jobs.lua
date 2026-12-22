@@ -36,6 +36,7 @@ local Features = require("src.features")
 local UI = require("src.ui")
 local Layout = require("src.features.city-map.layout")
 local Storefront = require("src.features.quests.storefront")
+local View = require("src.features.tilt-camera.view")
 
 local Jobs = {}
 
@@ -263,18 +264,10 @@ local STYLE = {
   glass = { 1, 0.9, 0.6 },
 }
 
---- The building over the one it took: a storefront (storefront.lua) with
---- a gold star on the roof, its sign, a notice board and plants outside,
---- and the glowing square by the door where the board opens.
---- `starFn(cx, cy, r)` fills a star (the quests feature's own).
-function Jobs.drawBuilding(j, starFn, radius, lit, time)
+--- The Jobs building's roof and front: the storefront, the gold star on
+--- the roof and its sign.
+function Jobs.drawRoof(j, starFn, time)
   Storefront.draw(j, STYLE, time)
-  Storefront.front(j, function(W, D)
-    local y = Storefront.outside(D)
-    noticeBoard(-W / 2 + 32, y)
-    Storefront.plant(W / 2 - 38, y)
-    Storefront.plant(W / 2 - 14, y)
-  end)
   local ex, ey, r = Storefront.emblem(j, 44)
   love.graphics.setColor(0, 0, 0, 0.35)
   starFn(ex + 4, ey + 4, r)
@@ -283,6 +276,24 @@ function Jobs.drawBuilding(j, starFn, radius, lit, time)
   love.graphics.setColor(1, 1, 0.8, 0.25 + 0.2 * math.sin(time * 2))
   starFn(ex, ey, r * 0.55)
   Storefront.sign(j, "JOBS", GOLD)
+end
+
+--- The building over the one it took: a storefront (storefront.lua) with
+--- a gold star on the roof, its sign, a notice board and plants outside,
+--- and the glowing square by the door where the board opens.
+--- `starFn(cx, cy, r)` fills a star (the quests feature's own). While the
+--- camera is tilted only what is on the ground is drawn here; the roof is
+--- `Jobs.drawRoof`, lifted onto the building by tilt-camera.
+function Jobs.drawBuilding(j, starFn, radius, lit, time)
+  if not View.tilted() then
+    Jobs.drawRoof(j, starFn, time)
+  end
+  Storefront.front(j, function(W, D)
+    local y = Storefront.outside(D)
+    noticeBoard(-W / 2 + 32, y)
+    Storefront.plant(W / 2 - 38, y)
+    Storefront.plant(W / 2 - 14, y)
+  end)
   -- The square by the door.
   local pulse = lit and 0.6 + 0.4 * math.abs(math.sin(time * 4)) or 0.5 + 0.5 * math.sin(time * 2.5)
   love.graphics.setColor(GOLD[1], GOLD[2], GOLD[3], 0.10 + 0.08 * pulse)
