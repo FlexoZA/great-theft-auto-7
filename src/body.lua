@@ -20,6 +20,9 @@ Body.SKIN = { 0.92, 0.78, 0.63 }
 Body.HAIR = { 0.2, 0.13, 0.08 }
 Body.PANTS = { 0.22, 0.24, 0.32 }
 Body.SHOES = { 0.12, 0.12, 0.14 }
+-- Set by a feature that can draw people standing up (tilt-camera, while the
+-- camera is tilted): stand(x, y, angle, swing, look), true when it drew one.
+Body.stand = nil
 
 function Body.new(x, y, facing)
   return setmetatable({
@@ -59,8 +62,31 @@ end
 ---   shadow       false: no shadow (the caller draws its own: Bigfoot in the air)
 --- Returns where the left and the right hand are, in the world (x1, y1,
 --- x2, y2), for something held (a simp's torch).
+--- Where the hands are, in the figure's own px: { left x, y, right x, y }.
+local function handsOf(step, look)
+  local sh = Body.SHOULDERS
+  if look.gun then
+    return { 8, -2.2, 8, 2.2 }
+  elseif look.panic then
+    return { 4.5, -sh - 3.5, 4.5, sh + 3.5 }
+  elseif look.punch then
+    return { -step * 0.9, -sh - 1, sh + 5, 2 } -- the right fist out in front
+  end
+  return { -step * 0.9, -sh - 1, step * 0.9, sh + 1 }
+end
+
+local function handsAt(x, y, angle, hands)
+  local c, s = math.cos(angle), math.sin(angle)
+  return x + hands[1] * c - hands[2] * s, y + hands[1] * s + hands[2] * c,
+    x + hands[3] * c - hands[4] * s, y + hands[3] * s + hands[4] * c
+end
+
 function Body.person(x, y, angle, swing, look)
   swing = swing or 0
+  local hands = handsOf(swing * 2.6, look)
+  if Body.stand and Body.stand(x, y, angle, swing, look) then
+    return handsAt(x, y, angle, hands)
+  end
   alpha = look.alpha or 1
   local shirt = look.shirt or { 0.6, 0.6, 0.65 }
   local skin = look.skin or Body.SKIN
@@ -84,16 +110,6 @@ function Body.person(x, y, angle, swing, look)
   -- Arms at their sides swing against the stride, under the shoulders; arms
   -- held out in front (a gun, a panic) go over them.
   local forward = look.gun or look.panic or look.punch
-  local hands
-  if look.gun then
-    hands = { 8, -2.2, 8, 2.2 }
-  elseif look.panic then
-    hands = { 4.5, -sh - 3.5, 4.5, sh + 3.5 }
-  elseif look.punch then
-    hands = { -step * 0.9, -sh - 1, sh + 5, 2 } -- the right fist out in front
-  else
-    hands = { -step * 0.9, -sh - 1, step * 0.9, sh + 1 }
-  end
   local function arms()
     set(skin, 0.92)
     love.graphics.setLineWidth(2.6)
@@ -177,9 +193,7 @@ function Body.person(x, y, angle, swing, look)
   love.graphics.pop()
   love.graphics.setColor(1, 1, 1)
   alpha = 1
-  local c, s = math.cos(angle), math.sin(angle)
-  return x + hands[1] * c - hands[2] * s, y + hands[1] * s + hands[2] * c,
-    x + hands[3] * c - hands[4] * s, y + hands[3] * s + hands[4] * c
+  return handsAt(x, y, angle, hands)
 end
 
 --- A player on foot at (x, y) looking along `angle`, in `color` (its fourth

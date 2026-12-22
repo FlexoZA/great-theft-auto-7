@@ -36,6 +36,7 @@
 --   View.upright(x, y, fn)          fn(x, y) drawn facing the screen at (x, y)
 --   View.drawVehicle(client, c, fn) car `c` standing up, fn() its picture on top
 --   View.heightOf(c)                how high car `c`'s roof is (0 straight down)
+--   View.eye()                      the eye and the view, while tilted (person.lua)
 
 local View = {
   ANGLE = 45, -- degrees from straight down, when tilted
@@ -317,6 +318,19 @@ local function modelVertices(c, body, v)
       end
     end
   end
+end
+
+--- While a tilted world is being drawn: the eye in world px (x, y, z), the
+--- tilt's sin and cos, and the view ({ w, h, camera }); nil otherwise. For
+--- what draws its own 3D (person.lua's people).
+function View.eye()
+  if not (active and current and current.camera) then
+    return nil
+  end
+  local cam = current.camera
+  local s = cam.scale or 1
+  local sn, cs, d = params(current.h)
+  return cam.x, cam.y + d * sn / s, d * cs / s, sn, cs, current
 end
 
 --- Car `c` standing up while tilted: a shadow on the road, its sides as a

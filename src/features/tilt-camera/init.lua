@@ -19,6 +19,8 @@ local Features = require("src.features")
 local Controls = require("src.controls")
 local Video = require("src.video")
 local View = require("src.features.tilt-camera.view")
+local Body = require("src.body")
+local Person = require("src.features.tilt-camera.person")
 
 local TiltCamera = {
   priority = 998, -- the world's last drawing: the standing boxes go over what is behind them
@@ -102,6 +104,7 @@ end
 
 function TiltCamera:load()
   Controls.register("tilt", "Camera tilt on/off", "f7")
+  Body.stand = Person.draw -- everyone on foot stands up while tilted
 end
 
 function TiltCamera:exitGame()
