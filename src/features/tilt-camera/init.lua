@@ -145,27 +145,38 @@ function TiltCamera:drawAboveCars(client, camera)
   end)
   local mx, my = client:myPose()
   for _, s in ipairs(list) do
-    local m = wallsOf(s)
-    local alpha = 1
-    if s.height >= self.fadeFrom and behind(s, mx, my) then
-      alpha = self.faded
+    if s.draw then
+      love.graphics.setColor(1, 1, 1)
+      s.draw()
+      View.lift(0)
+    else
+      self:drawBox(s, camera, mx, my)
     end
-    love.graphics.setColor(1, 1, 1, alpha)
-    if camera.x > s.x + s.w then
-      love.graphics.draw(m.east)
-    elseif camera.x < s.x then
-      love.graphics.draw(m.west)
-    end
-    love.graphics.draw(m.south)
-    -- The roof draws in its own colours and can't be faded, so while you
-    -- stand behind it it is left off and you see down through the walls.
-    if alpha == 1 then
-      View.lift(s.height)
-      s.roof()
-    end
-    View.lift(0)
   end
   love.graphics.setColor(1, 1, 1)
+end
+
+--- A box: the walls that face the camera, then its roof on top of them.
+function TiltCamera:drawBox(s, camera, mx, my)
+  local m = wallsOf(s)
+  local alpha = 1
+  if s.height >= self.fadeFrom and behind(s, mx, my) then
+    alpha = self.faded
+  end
+  love.graphics.setColor(1, 1, 1, alpha)
+  if camera.x > s.x + s.w then
+    love.graphics.draw(m.east)
+  elseif camera.x < s.x then
+    love.graphics.draw(m.west)
+  end
+  love.graphics.draw(m.south)
+  -- The roof draws in its own colours and can't be faded, so while you
+  -- stand behind it it is left off and you see down through the walls.
+  if alpha == 1 then
+    View.lift(s.height)
+    s.roof()
+    View.lift(0)
+  end
 end
 
 return TiltCamera

@@ -39,6 +39,7 @@ local Kinds = require("src.features.buildings.kinds")
 local Traffic = require("src.features.bots.traffic")
 local Route = require("src.features.delivery.route")
 local Hire = require("src.features.handsy-man.hire")
+local View = require("src.features.tilt-camera.view")
 
 local Handsy = {
   name = "handsy-man",
@@ -189,10 +190,12 @@ function Handsy:drawAboveCars(client)
       if u.owner == client.myId then
         love.graphics.setFont(UI.fonts.small)
         local text = Hire.states[u.state] or u.state
-        love.graphics.setColor(0, 0, 0, 0.6)
-        love.graphics.printf(text, x - 79, y + 43, 160, "center")
-        love.graphics.setColor(0.6, 0.85, 1)
-        love.graphics.printf(text, x - 80, y + 42, 160, "center")
+        View.upright(x, y, function(ux, uy)
+          love.graphics.setColor(0, 0, 0, 0.6)
+          love.graphics.printf(text, ux - 79, uy + 43, 160, "center")
+          love.graphics.setColor(0.6, 0.85, 1)
+          love.graphics.printf(text, ux - 80, uy + 42, 160, "center")
+        end)
       end
     end
   end

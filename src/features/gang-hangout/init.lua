@@ -868,7 +868,17 @@ function Gang:nameOf(client, id)
 end
 
 function Gang:drawBuilding(b, _kind, r, t)
-  Render.building(r, b.owner, t or time)
+  Render.building(r, b.owner, t or time, View.tilted())
+end
+
+--- The hangout's hall on footprint `r`, for a tilted camera standing it up
+--- (buildings' `standing` asks a service building's `hall`): x, y, w, h,
+--- its roof colour and what draws its roof.
+function Gang:hall(b, _kind, r)
+  local hx, hy, hw, hh, color = Render.hallBox(r)
+  return hx, hy, hw, hh, color, function()
+    Render.roof(r, b.owner, time)
+  end
 end
 
 --- The hangout's mark on the big map (buildings/render.lua asks).

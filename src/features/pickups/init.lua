@@ -638,7 +638,9 @@ end
 function Pickups:drawAboveCars()
   for _, it in pairs(self.items) do
     if isNew(it) then
-      drawRewardTag(it.x, it.y, time)
+      View.upright(it.x, it.y, function(x, y)
+        drawRewardTag(x, y, time)
+      end)
     end
   end
   love.graphics.setFont(UI.fonts.body)

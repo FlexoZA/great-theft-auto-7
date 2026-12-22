@@ -419,9 +419,10 @@ end
 --- Tower cranes on another feature's building site (the Colosseum's),
 --- drawn and swung by works.lua the same as the Bragium Pit's: `cranes` is
 --- a list like `map.cranes`. Their shadows when `below` (under the cars),
---- else the cranes themselves (over everyone).
-function Borderline:drawSiteCranes(cranes, below)
-  local site = { cranes = cranes }
+--- else the cranes themselves (over everyone); `standing` draws them where
+--- they are, for a tilted camera lifting them up their masts (tilt-camera).
+function Borderline:drawSiteCranes(cranes, below, standing)
+  local site = { cranes = cranes, standing = standing }
   if below then
     Works.drawBelowCars(site)
   else

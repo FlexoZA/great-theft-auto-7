@@ -186,7 +186,8 @@ end
 --- The stage the site is at now; the canvas and the cranes follow it.
 local function refresh(s)
   local done, total = progress()
-  if baked and baked.site == s and baked.done == done and baked.total == total then
+  local standing = View.tilted()
+  if baked and baked.site == s and baked.done == done and baked.total == total and baked.standing == standing then
     return
   end
   plan = Look.plan(done, total)
@@ -195,9 +196,9 @@ local function refresh(s)
     canvas = love.graphics.newCanvas(s.w + 2 * Look.MARGIN, s.h + 2 * Look.MARGIN)
   end
   if canvas then
-    Look.bake(canvas, s, plan)
+    Look.bake(canvas, s, plan, standing)
   end
-  baked = { site = s, done = done, total = total }
+  baked = { site = s, done = done, total = total, standing = standing }
 end
 
 function Colosseum:update(dt, client)
@@ -269,13 +270,44 @@ function Colosseum:drawAboveCars(_client, camera)
     return
   end
   local b = borderline()
-  if b and #cranes > 0 then
+  if b and #cranes > 0 and not View.tilted() then -- tilted, they stand up with the rest (standing)
     b:drawSiteCranes(cranes, false)
   end
   if plan.finished then
     Look.drawFlags(s, time)
   end
   love.graphics.setColor(1, 1, 1)
+end
+
+local CRANE_HEIGHT = 190 -- px up the mast to the jib, tilted
+local MAST = { 0.95, 0.76, 0.19 }
+
+--- What stands up on the site, for a tilted camera (tilt-camera's
+--- `standing` convention): the ring as far as it has got, and each tower
+--- crane on its mast with the jib swinging at the top.
+function Colosseum:standing(_client, add)
+  local s = site()
+  if not (s and plan and baked and baked.standing) then
+    return
+  end
+  add({
+    x = s.x, y = s.y, w = s.w, h = s.h,
+    sortY = s.y + s.h / 2,
+    draw = function()
+      Look.drawStanding(s, plan, View.lift)
+    end,
+  })
+  local b = borderline()
+  for _, c in ipairs(b and cranes or {}) do
+    add({
+      x = c.x - 7, y = c.y - 7, w = 14, h = 14,
+      height = CRANE_HEIGHT,
+      color = MAST,
+      roof = function()
+        b:drawSiteCranes({ c }, false, true)
+      end,
+    })
+  end
 end
 
 --- The wave in the arena, top middle: its number and name, then how many

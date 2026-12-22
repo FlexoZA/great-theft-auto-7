@@ -374,9 +374,21 @@ couple of small conventions rather than requiring each other:
   `{ x, y, w, h, height, color, roof, windows?, sortY? }`, world px, `roof()`
   drawing its top in world coordinates (it is lifted `height` px onto the
   walls), `windows` asking for rows of windows, `sortY` where it sits for
-  far-to-near order (default its bottom edge). Leave what you hand over out
+  far-to-near order (default its bottom edge). Something that is not a box
+  (the Colosseum's ring) passes `draw()` instead of `height`, `color` and
+  `roof`, and draws itself in world coordinates through `View.lift` and
+  meshes with a `VertexHeight` attribute. Leave what you hand over out
   of what you draw on the ground while `View.tilted()`. The city's buildings
-  and trees (city-map) and the factory halls (buildings) answer it.
+  and trees (city-map), the factory halls (buildings) and the Colosseum's ring and
+  cranes (colosseum) answer it.
+- `feature:dressBuilding(client, b)`: a feature that draws its own look over
+  one of the city's buildings (the hospital, the Jobs building, the shop, the
+  gym) returns a function drawing that look's roof when `b` is its building,
+  else nil. A tilted camera lifts it onto `b`'s walls instead of the city's
+  own roof, so the feature leaves its roof out of `drawBelowCars` while
+  `View.tilted()` and draws only what is on the ground. A service building on
+  a plot (garage, gang-hangout) answers `hall(b, kind, r)` for buildings'
+  `standing` instead: x, y, w, h, roof colour and its roof's drawing.
 - The tilted view (`src/features/tilt-camera/view.lua`): anything that turns
   the mouse into a world point, or culls against the window's size, asks it
   instead: `View.toWorld(sx, sy, w, h, camera)`, `View.toScreen(x, y, z, w, h,

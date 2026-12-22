@@ -182,10 +182,12 @@ local function truss(x0, y0, x1, y1, w)
   love.graphics.pop()
 end
 
-local function drawCrane(c)
+--- `standing`: drawn where it really is, for a tilted camera that lifts it
+--- up the mast itself (tilt-camera), not nudged up the screen.
+local function drawCrane(c, standing)
   local a, out = pose(c)
   local ca, sa = math.cos(a), math.sin(a)
-  local x, y = c.x, c.y - LIFT
+  local x, y = c.x, c.y - (standing and 0 or LIFT)
   -- The load first, under the jib: a bundle of girders on its cable, swaying.
   local sway = math.sin(clock * 1.7 + c.phase) * 6
   local lx, ly = x + ca * out - sa * sway, y + sa * out + ca * sway + LIFT * 0.6
@@ -590,7 +592,7 @@ function Works.drawAboveCars(map)
     drawBeacon(b)
   end
   for _, c in ipairs(map.cranes or {}) do
-    drawCrane(c)
+    drawCrane(c, map.standing)
   end
   for _, g in ipairs(map.gantries or {}) do
     drawGantry(g)

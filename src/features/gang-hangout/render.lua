@@ -21,12 +21,19 @@ local GREY = { 0.75, 0.75, 0.75 }
 
 --- The hangout filling `r` ({ x, y, w, h }), `owner` the boss's id (nil on
 --- the build screen's card), `t` the time for the fire.
-function Render.building(r, owner, t)
+--- The hangout's hall inside `r`: x, y, w, h and its roof colour.
+function Render.hallBox(r)
+  local yard = math.min(46, r.h * 0.3)
+  return r.x + 6, r.y + 6, r.w - 12, r.h - yard - 6, ROOF
+end
+
+--- The hall's roof: the tar, the unit, the tag in the boss's colour and
+--- the name plate. On the ground straight down; tilted, lifted onto the
+--- hall's walls (tilt-camera).
+function Render.roof(r, owner, t)
   local P = Parts
   local color = owner and Car.colorFor(owner) or GREY
-  local yard = math.min(46, r.h * 0.3)
-  P.slabs(r.x, r.y, r.w, r.h, YARD, 28)
-  local hx, hy, hw, hh = r.x + 6, r.y + 6, r.w - 12, r.h - yard - 6
+  local hx, hy, hw, hh = Render.hallBox(r)
   P.roof(hx, hy, hw, hh, ROOF)
   P.aircon(hx + 24, hy + 24, t)
 
@@ -39,6 +46,19 @@ function Render.building(r, owner, t)
   love.graphics.circle("fill", cx + s * 1.7, cy + s * 0.6, 4)
   love.graphics.setLineWidth(1)
   P.namePlate(hx + hw / 2, hy + hh * 0.78, "HANGOUT", color, UI.fonts.body)
+end
+
+function Render.building(r, owner, t, standing)
+  local P = Parts
+  local yard = math.min(46, r.h * 0.3)
+  P.slabs(r.x, r.y, r.w, r.h, YARD, 28)
+  local hx, hy, hw, hh = Render.hallBox(r)
+  if standing then -- only its shadow: tilt-camera stands it up
+    love.graphics.setColor(0, 0, 0, 0.3)
+    love.graphics.rectangle("fill", hx + 6, hy + 6, hw, hh)
+  else
+    Render.roof(r, owner, t)
+  end
 
   -- The yard out front: the door, a sofa and a barrel with a fire in it.
   local front = hy + hh

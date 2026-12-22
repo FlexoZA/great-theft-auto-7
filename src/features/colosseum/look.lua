@@ -395,9 +395,137 @@ local function drawSign(plan, half)
   love.graphics.printf(line, x, y + 13, w / 0.7, "center", 0, 0.7, 0.7)
 end
 
+-- Standing up, for a tilted camera (tilt-camera) ----------------------------
+
+Look.LEVEL_HEIGHT = 22 -- px each level stands, tilted
+
+local FORMAT = {
+  { "VertexPosition", "float", 2 },
+  { "VertexHeight", "float", 1 },
+  { "VertexColor", "byte", 4 },
+}
+
+--- Two triangles for the upright quad from (x0, y0) to (x1, y1), z0 to z1.
+local function upright(v, x0, y0, x1, y1, z0, z1, c, k)
+  local r, g, b = c[1] * k, c[2] * k, c[3] * k
+  for _, p in ipairs({ { x0, y0, z0 }, { x1, y1, z0 }, { x1, y1, z1 }, { x0, y0, z0 }, { x1, y1, z1 },
+    { x0, y0, z1 } }) do
+    v[#v + 1] = { p[1], p[2], p[3], r, g, b, 1 }
+  end
+end
+
+--- Bay `i`'s outside wall, `h` levels high, as a mesh: stone, an arcade of
+--- dark arches along each level but the attic, which gets small windows.
+--- Lit by how much it faces the light from the top left.
+local function bayWall(i, h)
+  local a0, a1 = bayAngles(i)
+  local x0, y0 = at(a0, 1)
+  local x1, y1 = at(a1, 1)
+  local k = 0.62 + 0.25 * math.cos((a0 + a1) / 2 + math.pi * 0.75) -- the south-west faces the light
+  local v = {}
+  local H = Look.LEVEL_HEIGHT
+  upright(v, x0, y0, x1, y1, 0, h * H, C.stone[math.max(1, h)], k)
+  for level = 1, h do
+    local z0 = (level - 1) * H
+    if level < Look.LEVELS then -- an arch: the middle half of the bay, most of the level
+      local ax, ay = x0 + (x1 - x0) * 0.25, y0 + (y1 - y0) * 0.25
+      local bx, by = x0 + (x1 - x0) * 0.75, y0 + (y1 - y0) * 0.75
+      upright(v, ax, ay, bx, by, z0 + 3, z0 + H - 5, C.arch, 1)
+    elseif i % 2 == 0 then -- the attic's window
+      local ax, ay = x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 0.4
+      local bx, by = x0 + (x1 - x0) * 0.6, y0 + (y1 - y0) * 0.6
+      upright(v, ax, ay, bx, by, z0 + 8, z0 + 14, C.arch, 1)
+    end
+    upright(v, x0, y0, x1, y1, level * H - 2, level * H, C.riser, 1)
+  end
+  return love.graphics.newMesh(FORMAT, v, "triangles", "static")
+end
+
+--- Bay `i`'s riser at level `level`'s inner edge, standing from the level
+--- below to its own top, as a mesh.
+local function bayRiser(i, level)
+  local a0, a1 = bayAngles(i)
+  local x0, y0 = at(a0, Look.T0[level])
+  local x1, y1 = at(a1, Look.T0[level])
+  local v = {}
+  upright(v, x0, y0, x1, y1, (level - 1) * Look.LEVEL_HEIGHT, level * Look.LEVEL_HEIGHT, C.riser, 1)
+  return love.graphics.newMesh(FORMAT, v, "triangles", "static")
+end
+
+local built = nil -- { key, walls, risers } for the stage drawn
+
+--- The ring standing up at its stage, for a tilted camera: bay by bay from
+--- the north (the far side) round to the south, each its levels stepping up
+--- from the floor, the far side's outside wall behind them and the near
+--- side's in front. `lift` is tilt-camera's `View.lift`: what is drawn
+--- after it stands that many px up.
+function Look.drawStanding(site, plan, lift)
+  local key = plan.done .. "/" .. plan.total
+  if not built or built.key ~= key then
+    built = { key = key, walls = {}, risers = {} }
+    for i = 1, Look.BAYS do
+      local h = plan.heights[i]
+      if h > 0 then
+        built.walls[i] = bayWall(i, h)
+        built.risers[i] = {}
+        for level = 2, h do
+          built.risers[i][level] = bayRiser(i, level)
+        end
+      end
+    end
+  end
+  local order = {}
+  for i = 1, Look.BAYS do
+    if plan.heights[i] > 0 then
+      order[#order + 1] = i
+    end
+  end
+  local function middleY(i)
+    local a0, a1 = bayAngles(i)
+    local _, y = at((a0 + a1) / 2, 1)
+    return y
+  end
+  table.sort(order, function(a, b)
+    return middleY(a) < middleY(b)
+  end)
+  love.graphics.push()
+  love.graphics.translate(site.x + site.w / 2, site.y + site.h / 2)
+  for _, i in ipairs(order) do
+    local h = plan.heights[i]
+    local near = middleY(i) > 0
+    if not near then
+      love.graphics.setColor(1, 1, 1)
+      love.graphics.draw(built.walls[i])
+    end
+    for level = 1, h do
+      if level > 1 then
+        love.graphics.setColor(1, 1, 1)
+        love.graphics.draw(built.risers[i][level])
+      end
+      lift(level * Look.LEVEL_HEIGHT)
+      color(C.stone[level])
+      quad(i, Look.T0[level], 1)
+      if level < Look.LEVELS then -- rows of seats on the step
+        color(C.seats)
+        for t = Look.T0[level] + 0.08, (Look.T0[level + 1] or 1) - 0.04, 0.08 do
+          arcLine(i, t)
+        end
+      end
+      lift(0)
+    end
+    if near then
+      love.graphics.setColor(1, 1, 1)
+      love.graphics.draw(built.walls[i])
+    end
+  end
+  love.graphics.pop()
+end
+
 --- Draw everything that stays put at this stage into `canvas`, for `site`
 --- ({ x, y, w, h } world px). Draw the canvas at `Look.origin(site)`.
-function Look.bake(canvas, site, plan)
+--- `groundOnly` leaves the built bays out (their shadows and the footings
+--- stay), for a tilted camera that stands them up (`Look.drawStanding`).
+function Look.bake(canvas, site, plan, groundOnly)
   local half = site.w / 2
   love.graphics.push("all")
   love.graphics.origin()
@@ -411,7 +539,9 @@ function Look.bake(canvas, site, plan)
   drawFloor(plan)
   drawShadows(plan)
   for i = 1, Look.BAYS do
-    drawBay(plan, i)
+    if not groundOnly or plan.heights[i] == 0 then
+      drawBay(plan, i)
+    end
   end
   drawScaffold(plan)
   drawFence(plan, half)

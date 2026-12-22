@@ -38,6 +38,7 @@ local UI = require("src.ui")
 local Sounds = require("src.features.upgrades.sounds")
 local Storefront = require("src.features.quests.storefront")
 local Icons = require("src.features.upgrades.icons")
+local View = require("src.features.tilt-camera.view")
 
 local Upgrades = {
   name = "upgrades",
@@ -370,20 +371,40 @@ end
 --- Jobs building (quests/storefront.lua): a dumbbell on the roof, its sign,
 --- a bench and a rack of weights outside, and the glowing square by the
 --- door where the panel opens.
+--- The gym's roof and front: the storefront, the dumbbell on the roof and
+--- its sign.
+function Upgrades:drawRoof(gym)
+  Storefront.draw(gym, STYLE, time)
+  local ex, ey, r = Storefront.emblem(gym, 40)
+  dumbbell(ex, ey, r * 2, GYM_RED)
+  Storefront.sign(gym, "GYM", GYM_RED)
+end
+
+--- The gym's roof, for a tilted camera standing up building `b` (city-map's
+--- `dressBuilding` convention).
+function Upgrades:dressBuilding(_client, b)
+  local gym = self:here()
+  if gym and gym.x == b.x and gym.y == b.y then
+    return function()
+      self:drawRoof(gym)
+    end
+  end
+  return nil
+end
+
 function Upgrades:drawBelowCars()
   local gym = self:here()
   if not gym then
     return
   end
-  Storefront.draw(gym, STYLE, time)
+  if not View.tilted() then -- tilted, the roof is lifted onto the building (dressBuilding)
+    self:drawRoof(gym)
+  end
   Storefront.front(gym, function(W, D)
     local y = Storefront.outside(D)
     bench(-W / 2 + 28, y)
     rack(W / 2 - 58, y)
   end)
-  local ex, ey, r = Storefront.emblem(gym, 40)
-  dumbbell(ex, ey, r * 2, GYM_RED)
-  Storefront.sign(gym, "GYM", GYM_RED)
   local c = GYM_RED
   local pulse = self.near and 0.6 + 0.4 * math.abs(math.sin(time * 4)) or 0.5 + 0.5 * math.sin(time * 2.5)
   love.graphics.setColor(c[1], c[2], c[3], 0.10 + 0.08 * pulse)

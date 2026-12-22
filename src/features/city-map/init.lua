@@ -533,11 +533,24 @@ local function hash(i)
   return v - math.floor(v)
 end
 
+--- The roof another feature puts on building `b` (the hospital, the Jobs
+--- building, the shop, the gym: the `dressBuilding` convention), or nil.
+local function dressing(client, b)
+  for _, f in ipairs(Features.list) do
+    local fn = f.dressBuilding and f:dressBuilding(client, b)
+    if fn then
+      return fn
+    end
+  end
+  return nil
+end
+
 --- What stands up on this map, for a tilted camera (tilt-camera's
 --- `standing` convention): every building, as tall as its number says,
---- wearing the roof the canvas already has for it, and every tree on its
---- trunk. Only on a map the view tilts over.
-function CityMap:standing(_client, add)
+--- wearing the roof the canvas already has for it (or the one a feature
+--- dresses it in), and every tree on its trunk. Only on a map the view
+--- tilts over.
+function CityMap:standing(client, add)
   local map, canvas = self.map, self.canvas
   if not (canvas and self.ground and View.maps[self.current]) then
     return
@@ -554,7 +567,7 @@ function CityMap:standing(_client, add)
       height = math.floor(LOW + (HIGH - LOW) * hash(i) ^ 1.5),
       color = b.color,
       windows = true,
-      roof = function()
+      roof = dressing(client, b) or function()
         love.graphics.setColor(1, 1, 1)
         love.graphics.draw(canvas, q.quad, b.x, b.y, 0, 2, 2)
       end,

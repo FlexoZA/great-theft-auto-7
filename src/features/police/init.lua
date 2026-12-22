@@ -298,7 +298,9 @@ function Police:drawAboveCars(client)
       x, y = o and o.dx, o and o.dy
     end
     if x then
-      drawRemark(x, y, r.text, math.min(1, r.t * 2))
+      View.upright(x, y, function(ux, uy)
+        drawRemark(ux, uy, r.text, math.min(1, r.t * 2))
+      end)
     end
   end
   love.graphics.setColor(1, 1, 1)

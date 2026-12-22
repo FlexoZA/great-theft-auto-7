@@ -56,6 +56,9 @@ local Catalog = require("src.features.vehicles.catalog")
 local Places = require("src.features.garage.places")
 local Screen = require("src.features.garage.screen")
 local Parts = require("src.features.buildings.render").parts
+local View = require("src.features.tilt-camera.view")
+
+local GARAGE_ROOF = { 0.52, 0.54, 0.57 }
 
 local Garage = {
   name = "garage",
@@ -451,7 +454,24 @@ end
 --- grey roof behind its parapet with skylights and air conditioners, the
 --- name on a plate, and a numbered roll-up door per space along the front,
 --- a light over each, on an apron of concrete with oil stains.
-function Garage:drawBuilding(_b, _kind, r, t)
+--- The garage's hall on footprint `r`: x, y, w, h and its roof colour, and
+--- what draws its roof (a tilted camera stands it up: buildings' `standing`
+--- asks a service building's `hall`).
+function Garage:hall(_b, _kind, r)
+  local apron = math.min(46, r.h * 0.3)
+  local hx, hy, hw, hh = r.x + 6, r.y + 6, r.w - 12, r.h - apron - 6
+  return hx, hy, hw, hh, GARAGE_ROOF, function()
+    local P = Parts
+    P.roof(hx, hy, hw, hh, GARAGE_ROOF)
+    local n = math.max(2, math.floor((hw - 100) / 50))
+    P.skylights(hx + 50, hy + 14, hw - 100, 14, n)
+    P.aircon(hx + 24, hy + 24, time)
+    P.aircon(hx + hw - 24, hy + 24, time * 0.8 + 1)
+    P.namePlate(hx + hw / 2, hy + hh * 0.5, "GARAGE", { 1, 0.85, 0.3 }, UI.fonts.body)
+  end
+end
+
+function Garage:drawBuilding(b, kind, r, t)
   local P = Parts
   t = t or time
   local apron = math.min(46, r.h * 0.3)
@@ -460,13 +480,13 @@ function Garage:drawBuilding(_b, _kind, r, t)
     love.graphics.setColor(0.1, 0.09, 0.1, 0.35)
     love.graphics.ellipse("fill", r.x + r.w * (0.15 + 0.22 * i - 0.2), r.y + r.h - apron / 2 + (i % 2) * 6, 9, 6)
   end
-  local hx, hy, hw, hh = r.x + 6, r.y + 6, r.w - 12, r.h - apron - 6
-  P.roof(hx, hy, hw, hh, { 0.52, 0.54, 0.57 })
-  local n = math.max(2, math.floor((hw - 100) / 50))
-  P.skylights(hx + 50, hy + 14, hw - 100, 14, n)
-  P.aircon(hx + 24, hy + 24, t)
-  P.aircon(hx + hw - 24, hy + 24, t * 0.8 + 1)
-  P.namePlate(hx + hw / 2, hy + hh * 0.5, "GARAGE", { 1, 0.85, 0.3 }, UI.fonts.body)
+  local hx, hy, hw, hh, _, roof = self:hall(b, kind, r)
+  if View.tilted() then -- only its shadow: tilt-camera stands it up
+    love.graphics.setColor(0, 0, 0, 0.3)
+    love.graphics.rectangle("fill", hx + 6, hy + 6, hw, hh)
+  else
+    roof()
+  end
 
   -- The doors along the front, one per space, each with its number.
   local front = hy + hh
@@ -480,6 +500,18 @@ function Garage:drawBuilding(_b, _kind, r, t)
     love.graphics.printf(tostring(i + 1), dx, front + 10, dw, "center")
   end
   love.graphics.setColor(1, 1, 1)
+end
+
+--- The hospital's roof, for a tilted camera standing up building `b`
+--- (city-map's `dressBuilding` convention).
+function Garage:dressBuilding(_client, b)
+  local h = self:hospital()
+  if h and h.x == b.x and h.y == b.y then
+    return function()
+      Places.drawHospital(h, time)
+    end
+  end
+  return nil
 end
 
 --- The hospital on the minimap and the big map: a red cross on white, so
@@ -504,7 +536,7 @@ end
 
 function Garage:drawBelowCars()
   local h = self:hospital()
-  if h then
+  if h and not View.tilted() then -- tilted, it is lifted onto its building (dressBuilding)
     Places.drawHospital(h, time)
   end
   local places = self:places()
