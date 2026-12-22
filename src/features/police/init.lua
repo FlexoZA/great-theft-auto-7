@@ -56,6 +56,7 @@ local Render = require("src.features.police.render")
 local Vision = require("src.features.police.vision")
 local Pursuit = require("src.features.bots.pursuit")
 local Face = require("src.art.face")
+local View = require("src.features.tilt-camera.view")
 
 local Police = {
   name = "police",
@@ -213,11 +214,8 @@ end
 --- drawing when its owner is near enough to the camera for it to show;
 --- one whose owner is chasing or has drawn a gun strobes red and blue.
 local function drawCones(client, camera)
-  local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local reach = (math.sqrt(w * w + h * h) / 2) / s
   local function near(x, y, range)
-    return (x - camera.x) ^ 2 + (y - camera.y) ^ 2 <= (reach + range) ^ 2
+    return View.onScreen(camera, x, y, range)
   end
   for id, u in pairs(Police.units) do
     local c = client:vehicleOf(id)

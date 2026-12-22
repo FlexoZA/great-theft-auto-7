@@ -37,6 +37,7 @@ local Brain = require("src.features.events.runner_brain")
 local Bosses = require("src.features.bosses")
 local Stamina = require("src.features.bosses.stamina")
 local BossBar = require("src.features.bosses.bar")
+local View = require("src.features.tilt-camera.view")
 
 local Runner = {
   key = "runner",
@@ -447,8 +448,7 @@ end
 --- An arrow at the edge of the screen pointing at him while he is off it.
 local function drawPointer(camera, r)
   local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local sx, sy = w / 2 + (r.dx - camera.x) * s, h / 2 + (r.dy - camera.y) * s
+  local sx, sy = View.toScreen(r.dx, r.dy, 0, w, h, camera)
   local m = 40
   if sx >= 0 and sx <= w and sy >= 0 and sy <= h then
     return

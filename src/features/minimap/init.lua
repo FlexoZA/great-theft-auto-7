@@ -38,6 +38,7 @@ local Marks = require("src.features.minimap.marks")
 local Car = require("src.car")
 local Controls = require("src.controls")
 local UI = require("src.ui")
+local View = require("src.features.tilt-camera.view")
 
 local Minimap = {
   name = "minimap",
@@ -293,6 +294,18 @@ local function project(x, y, me)
   return Minimap.width / 2 + (x - cx) * scale, height / 2 + (y - cy) * scale
 end
 
+--- The ground the camera sees, as polygon points through `toMap`: a
+--- rectangle straight down, a trapezoid widening up the screen when tilted.
+local function viewOutline(cam, w, h, toMap)
+  local c = { View.corners(cam, w, h) }
+  local pts = {}
+  for i = 1, 8, 2 do
+    local mx, my = toMap(c[i], c[i + 1])
+    pts[#pts + 1], pts[#pts + 2] = mx, my
+  end
+  return pts
+end
+
 --- What player `id` is on a map: "me", "police", "player", or nil for a
 --- civilian bot or someone out of sight (the `hidden` convention: the
 --- chicken ability), who are left off.
@@ -475,10 +488,10 @@ function Minimap:drawHUD(client)
 
   -- Camera viewport.
   if camera then
-    local s = camera.scale or 1
-    local vx, vy = project(camera.x - w / 2 / s, camera.y - h / 2 / s, me)
     love.graphics.setColor(1, 1, 1, 0.35)
-    love.graphics.rectangle("line", vx, vy, w / s * scale, h / s * scale)
+    love.graphics.polygon("line", viewOutline(camera, w, h, function(x, y)
+      return project(x, y, me)
+    end))
   end
 
   local function toMap(x, y)
@@ -569,11 +582,9 @@ function Minimap:drawScreen(client)
   end
   -- What the camera sees right now.
   if camera then
-    local s = camera.scale or 1
-    local vx, vy = toMap(camera.x - w / 2 / s, camera.y - h / 2 / s)
     love.graphics.setColor(1, 1, 1, 0.25)
     love.graphics.setLineWidth(1.5)
-    love.graphics.rectangle("line", vx, vy, w / s * B.scale, h / s * B.scale, 4)
+    love.graphics.polygon("line", viewOutline(camera, w, h, toMap))
     love.graphics.setLineWidth(1)
   end
   areas(client, toMap, B.w)

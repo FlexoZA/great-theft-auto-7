@@ -98,7 +98,7 @@
 -- Client only: nothing here touches the world.
 
 local Features = require("src.features")
-local View = require("src.view")
+local View = require("src.features.tilt-camera.view")
 local Layout = require("src.features.city-map.layout")
 local City17 = require("src.features.surroundings.city17")
 local GreyCity = require("src.features.surroundings.grey_city")

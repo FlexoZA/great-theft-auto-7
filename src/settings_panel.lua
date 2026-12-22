@@ -133,6 +133,7 @@ function Panel:build()
     toggle("Show FPS", "showFps")
     toggle("Screen shake", "screenShake")
     toggle("Menu scanlines", "scanlines")
+    toggle("Camera tilt (city)", "cameraTilt")
   end
   if self.section == "server" then
     local levels = {}

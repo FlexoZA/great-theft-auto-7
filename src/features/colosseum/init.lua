@@ -49,6 +49,7 @@ local Stands = require("src.features.colosseum.stands")
 local Theme = require("src.features.colosseum.theme")
 local Water = require("src.features.colosseum.water")
 local Waves = require("src.features.colosseum.waves")
+local View = require("src.features.tilt-camera.view")
 
 local Colosseum = {
   name = "colosseum",
@@ -225,10 +226,9 @@ local function inView(s, camera)
   if not camera then
     return true
   end
-  local k = camera.scale or 1
-  local vw, vh = love.graphics.getWidth() / 2 / k + 400, love.graphics.getHeight() / 2 / k + 400
-  local cx, cy = s.x + s.w / 2, s.y + s.h / 2
-  return math.abs(cx - camera.x) < vw + s.w / 2 and math.abs(cy - camera.y) < vh + s.h / 2
+  local w, h = love.graphics.getDimensions()
+  local x0, y0, x1, y1 = View.rect(camera, w, h, 400)
+  return s.x + s.w > x0 and s.x < x1 and s.y + s.h > y0 and s.y < y1
 end
 
 local function borderline()
@@ -239,9 +239,7 @@ end
 --- What the camera sees, world px: { left, top, right, bottom }.
 local function view(camera)
   local w, h = love.graphics.getDimensions()
-  local k = camera and camera.scale or 1
-  local cx, cy = camera and camera.x or 0, camera and camera.y or 0
-  return { cx - w / 2 / k, cy - h / 2 / k, cx + w / 2 / k, cy + h / 2 / k }
+  return { View.rect(camera or { x = 0, y = 0, scale = 1 }, w, h, 0) }
 end
 
 function Colosseum:drawBelowCars(_client, camera)

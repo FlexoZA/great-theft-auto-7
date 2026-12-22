@@ -48,6 +48,7 @@ local Bosses = require("src.features.bosses")
 local Controls = require("src.controls")
 local Render = require("src.features.buildings.render")
 local Sounds = require("src.features.grenades.sounds")
+local View = require("src.features.tilt-camera.view")
 
 local Grenades = {
   name = "grenades",
@@ -127,11 +128,7 @@ end
 local function mouseToWorld(ox, oy)
   local mx, my = love.mouse.getPosition()
   local w, h = love.graphics.getDimensions()
-  local cx, cy, s = ox, oy, 1
-  if camera then
-    cx, cy, s = camera.x, camera.y, camera.scale or 1
-  end
-  return cx + (mx - w / 2) / s, cy + (my - h / 2) / s
+  return View.toWorld(mx, my, w, h, camera or { x = ox, y = oy, scale = 1 })
 end
 
 --- Where my grenade would land now, from where I stand towards the cursor,

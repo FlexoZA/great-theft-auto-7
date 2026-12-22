@@ -5,7 +5,7 @@
 local Body = require("src.body")
 local Drawn = require("src.features.drawn")
 local Features = require("src.features")
-local View = require("src.view")
+local View = require("src.features.tilt-camera.view")
 
 local Render = {
   peds = {}, -- id -> { x, y, dx, dy, angle, flee, frozen, bob }

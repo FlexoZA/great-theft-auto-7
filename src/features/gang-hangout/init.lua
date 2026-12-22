@@ -56,6 +56,7 @@ local Layout = require("src.features.city-map.layout")
 local Crews = require("src.features.gang-hangout.crews")
 local Guards = require("src.features.gang-hangout.guards")
 local Render = require("src.features.gang-hangout.render")
+local View = require("src.features.tilt-camera.view")
 
 local Gang = { name = "gang-hangout" }
 
@@ -876,11 +877,8 @@ function Gang:drawMapMark()
 end
 
 function Gang:drawBelowCars(_client, camera)
-  local w, h = love.graphics.getDimensions()
-  local scale = camera.scale or 1
-  local halfW, halfH = w / (2 * scale) + 30, h / (2 * scale) + 30
   for _, g in pairs(self.units) do
-    if math.abs(g.dx - camera.x) < halfW and math.abs(g.dy - camera.y) < halfH then
+    if View.onScreen(camera, g.dx, g.dy, 30) then
       Render.guard(g, time)
     end
   end

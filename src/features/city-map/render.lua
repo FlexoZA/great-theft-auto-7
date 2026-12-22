@@ -17,6 +17,7 @@ local RenderBorderlineBeyond = require("src.features.city-map.render_borderline_
 local Borderline = require("src.features.city-map.borderline")
 local RenderTutorial = require("src.features.city-map.render_tutorial")
 local TutorialMaps = require("src.features.city-map.tutorial_maps")
+local View = require("src.features.tilt-camera.view")
 
 local Render = {}
 
@@ -329,13 +330,17 @@ local function drawParksAndLots(map)
   end
 end
 
-local function drawBuildings(map)
+--- `groundOnly` leaves the buildings themselves out, for a tilted camera
+--- that stands them up (tilt-camera); their shadows stay on the ground.
+local function drawBuildings(map, groundOnly)
   -- Shadows first so they never fall on a neighbouring roof.
   color(C.shadow)
   for _, b in ipairs(map.buildings) do
     love.graphics.rectangle("fill", b.x + 14, b.y + 14, b.w, b.h)
   end
-  Buildings.draw(map)
+  if not groundOnly then
+    Buildings.draw(map)
+  end
 end
 
 --- The forest's trail: clearings of lighter grass, then the dirt path
@@ -405,21 +410,31 @@ local function drawPine(t)
   end
 end
 
-local function drawTrees(map)
+--- One tree's crown from above, centred on (t.x, t.y).
+function Render.treeTop(t)
+  if t.pine then
+    drawPine(t)
+  else
+    local r = t.r or 24
+    color(C.canopy)
+    love.graphics.circle("fill", t.x, t.y, r)
+    color(C.canopyLight)
+    love.graphics.circle("fill", t.x - r / 4, t.y - r / 4, r / 2)
+  end
+end
+
+--- The trees' shadows, then their crowns (`groundOnly`: the shadows alone,
+--- for a tilted camera that stands the trees up).
+local function drawTrees(map, groundOnly)
   for _, t in ipairs(map.trees) do
     color(C.shadow)
     love.graphics.circle("fill", t.x + 8, t.y + 8, t.r or 24)
   end
+  if groundOnly then
+    return
+  end
   for _, t in ipairs(map.trees) do
-    if t.pine then
-      drawPine(t)
-    else
-      local r = t.r or 24
-      color(C.canopy)
-      love.graphics.circle("fill", t.x, t.y, r)
-      color(C.canopyLight)
-      love.graphics.circle("fill", t.x - r / 4, t.y - r / 4, r / 2)
-    end
+    Render.treeTop(t)
   end
 end
 
@@ -1514,8 +1529,10 @@ local function drawOuterCity(map)
   drawTrees(map)
 end
 
---- Build the canvas. Call once with graphics available.
-function Render.build(map)
+--- Build the canvas. Call once with graphics available. `groundOnly`
+--- leaves out what a tilted camera stands up (the city's buildings and
+--- trees; their shadows stay): only the plain city honours it.
+function Render.build(map, groundOnly)
   local canvas = love.graphics.newCanvas(map.w / 2, map.h / 2)
   canvas:setFilter("nearest", "nearest")
   love.graphics.push("all")
@@ -1564,11 +1581,11 @@ function Render.build(map)
   end
   drawParksAndLots(map)
   Shade.edges(map, Layout.TILE)
-  drawBuildings(map)
+  drawBuildings(map, groundOnly)
   if map.shrubs then
     drawShrubs(map)
   end
-  drawTrees(map)
+  drawTrees(map, groundOnly)
   love.graphics.setCanvas()
   love.graphics.pop()
   return canvas
@@ -1602,14 +1619,10 @@ end
 --- fountain's water and the spray falling back round its column. Only the
 --- fountains within `camera`'s view (all of them without one).
 function Render.drawFountains(map, time, camera)
-  local vw, vh
-  if camera then
-    local s = camera.scale or 1
-    vw, vh = love.graphics.getWidth() / 2 / s + 60, love.graphics.getHeight() / 2 / s + 60
-  end
+
   for _, b in ipairs(map.blocks) do
     local f = b.kind == "park" and b.fountain
-    if f and (not camera or (math.abs(f.x - camera.x) < vw and math.abs(f.y - camera.y) < vh)) then
+    if f and View.onScreen(camera, f.x, f.y, 60) then
       local water = f.r - 6
       love.graphics.setLineWidth(1.5)
       for i = 0, 2 do

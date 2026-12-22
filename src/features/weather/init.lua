@@ -26,6 +26,7 @@ local Features = require("src.features")
 local Car = require("src.car")
 local BoltRender = require("src.features.tripod.render")
 local Sounds = require("src.features.weather.sounds")
+local View = require("src.features.tilt-camera.view")
 
 local Weather = {
   name = "weather",
@@ -192,9 +193,9 @@ function Weather:drawNightLights(_client, camera, glow)
   end
   if cl.flash > 0 then
     local w, h = love.graphics.getDimensions()
-    local s = camera.scale or 1
+    local x0, y0, x1, y1 = View.rect(camera, w, h, w)
     love.graphics.setColor(0.6 * cl.flash, 0.65 * cl.flash, 0.8 * cl.flash, 1)
-    love.graphics.rectangle("fill", camera.x - w / s, camera.y - h / s, w * 2 / s, h * 2 / s)
+    love.graphics.rectangle("fill", x0, y0, x1 - x0, y1 - y0)
   end
   for _, b in ipairs(cl.bolts) do
     if b.hit then

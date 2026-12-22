@@ -40,6 +40,7 @@ local Shoe = require("src.features.tutorial.shoe")
 local ShoemanRender = require("src.features.tutorial.shoeman_render")
 local ShoemanFace = require("src.features.tutorial.shoeman_face")
 local Brain = require("src.features.tutorial.event_brain")
+local View = require("src.features.tilt-camera.view")
 
 -- His own thrower, never the tutorial's.
 local Shoes = Shoe.new({ throw = "ESM_THROW", shoe = "ESM_SHOE", stop = "ESM_SHOE_END" })
@@ -303,8 +304,7 @@ end
 --- An arrow at the edge of the screen pointing at him while he is off it.
 local function drawPointer(camera, s)
   local w, h = love.graphics.getDimensions()
-  local k = camera.scale or 1
-  local sx, sy = w / 2 + (s.dx - camera.x) * k, h / 2 + (s.dy - camera.y) * k
+  local sx, sy = View.toScreen(s.dx, s.dy, 0, w, h, camera)
   if sx >= 0 and sx <= w and sy >= 0 and sy <= h then
     return
   end

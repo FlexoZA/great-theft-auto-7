@@ -35,6 +35,7 @@ local Mattressmind = require("src.features.eternal-mood.mattressmind")
 local Belts = require("src.features.eternal-mood.belts")
 local Ground = require("src.features.eternal-mood.ground")
 local Arena = require("src.features.eternal-mood.arena")
+local View = require("src.features.tilt-camera.view")
 
 local EternalMood = {
   name = "eternal-mood",
@@ -426,9 +427,7 @@ end
 --- What `camera` sees, world px, with a margin.
 local function view(camera)
   local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local hw, hh = w / 2 / s + 120, h / 2 / s + 120
-  return camera.x - hw, camera.y - hh, camera.x + hw, camera.y + hh
+  return View.rect(camera, w, h, 120)
 end
 
 --- Is the map in play one of ours (it has a horde)?

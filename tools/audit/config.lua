@@ -31,6 +31,7 @@ return {
   sharedFeatures = {
     ["bosses"] = true, -- every boss's (and tiring enemy's) stamina, bar, heal, dodge
     ["tiers"] = true, -- equipment's numbers go through Tiers.apply (CLAUDE.md)
+    ["tilt-camera"] = true, -- its view.lua: every screen-to-world point, cull box and upright label goes through View
   },
 
   -- Maps the map checks leave out: not quest maps, or not built yet.

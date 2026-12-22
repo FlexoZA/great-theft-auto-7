@@ -46,6 +46,7 @@ local Protocol = require("src.net.protocol")
 local Features = require("src.features")
 local UI = require("src.ui")
 local Sounds = require("src.features.money.sounds")
+local View = require("src.features.tilt-camera.view")
 
 local Money = {
   name = "money",
@@ -235,7 +236,9 @@ function Money:drawAboveCars()
     else
       love.graphics.setColor(1, 0.85, 0.3, math.min(1, f.t))
     end
-    love.graphics.printf(f.text, f.x - 90, f.y, 180, "center")
+    View.upright(f.x, f.y, function(x, y)
+      love.graphics.printf(f.text, x - 90, y, 180, "center")
+    end)
   end
   love.graphics.setColor(1, 1, 1)
 end

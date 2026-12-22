@@ -64,6 +64,7 @@ local CitadelTheme = require("src.features.a-man.theme_citadel")
 local Sounds = require("src.features.a-man.sounds")
 local Turrets = require("src.features.a-man.turrets")
 local Brain = require("src.features.a-man.brain")
+local View = require("src.features.tilt-camera.view")
 
 local AMan = {
   key = "a-man",
@@ -614,8 +615,7 @@ end
 --- An arrow at the edge of the screen pointing at him while he is off it.
 local function drawPointer(camera, a)
   local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local sx, sy = w / 2 + (a.dx - camera.x) * s, h / 2 + (a.dy - camera.y) * s
+  local sx, sy = View.toScreen(a.dx, a.dy, 0, w, h, camera)
   local m = 40
   if sx >= 0 and sx <= w and sy >= 0 and sy <= h then
     return

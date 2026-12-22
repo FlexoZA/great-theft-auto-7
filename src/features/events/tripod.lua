@@ -83,6 +83,7 @@ local Render = require("src.features.tripod.render")
 local Sounds = require("src.features.tripod.sounds")
 local Remains = require("src.features.tripod")
 local Brain = require("src.features.events.tripod_brain")
+local View = require("src.features.tilt-camera.view")
 
 local Tripod = {
   key = "tripod",
@@ -715,9 +716,9 @@ local function drawStorm()
   local cam = cl.cam
   if cam and cl.dark > 0.01 then
     local w, h = love.graphics.getDimensions()
-    local s = cam.scale or 1
+    local x0, y0, x1, y1 = View.rect(cam, w, h, w)
     love.graphics.setColor(0.02, 0.03, 0.08, 0.62 * cl.dark)
-    love.graphics.rectangle("fill", cam.x - w / s, cam.y - h / s, w * 2 / s, h * 2 / s)
+    love.graphics.rectangle("fill", x0, y0, x1 - x0, y1 - y0)
   end
   for _, b in ipairs(cl.bolts) do
     if b.hit then
@@ -728,9 +729,9 @@ local function drawStorm()
   end
   if cam and cl.flash > 0 then
     local w, h = love.graphics.getDimensions()
-    local s = cam.scale or 1
+    local x0, y0, x1, y1 = View.rect(cam, w, h, w)
     love.graphics.setColor(0.85, 0.92, 1, 0.45 * cl.flash)
-    love.graphics.rectangle("fill", cam.x - w / s, cam.y - h / s, w * 2 / s, h * 2 / s)
+    love.graphics.rectangle("fill", x0, y0, x1 - x0, y1 - y0)
   end
   local r = cl.rise
   if r then
@@ -796,8 +797,7 @@ end
 --- An arrow at the edge of the screen pointing at it while it is off it.
 local function drawPointer(camera, t)
   local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local sx, sy = w / 2 + (t.dx - camera.x) * s, h / 2 + (t.dy - camera.y) * s
+  local sx, sy = View.toScreen(t.dx, t.dy, 0, w, h, camera)
   local m = 40
   if sx >= 0 and sx <= w and sy >= 0 and sy <= h then
     return

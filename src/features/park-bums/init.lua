@@ -37,6 +37,7 @@ local Bums = require("src.features.park-bums.bums")
 local Lines = require("src.features.park-bums.lines")
 local Voice = require("src.features.park-bums.voice")
 local Render = require("src.features.park-bums.render")
+local View = require("src.features.tilt-camera.view")
 
 local ParkBums = { name = "park-bums" }
 
@@ -467,9 +468,7 @@ local function onScreen(camera, x, y, pad)
   if not camera then
     return true
   end
-  local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  return math.abs(x - camera.x) <= w / 2 / s + pad and math.abs(y - camera.y) <= h / 2 / s + pad
+  return View.onScreen(camera, x, y, pad)
 end
 
 --- Each bum's cart beside his bench, whether he is on it or not.

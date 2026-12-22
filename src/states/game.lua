@@ -21,7 +21,7 @@ local Audio = require("src.audio")
 local Video = require("src.video")
 local Controls = require("src.controls")
 local SettingsPanel = require("src.settings_panel")
-local View = require("src.view")
+local View = require("src.features.tilt-camera.view")
 
 local Game = {}
 
@@ -303,7 +303,9 @@ function Game:drawVehicles(client)
         Car.draw(c.dx, c.dy, c.dangle, Car.paletteColor(c.color))
       end
       if c.driver then
-        drawName(client, c.driver, c.dx, c.dy - Car.HEIGHT - 18)
+        View.upright(c.dx, c.dy, function(x, y)
+          drawName(client, c.driver, x, y - Car.HEIGHT - 18)
+        end)
       end
     end
   end
@@ -318,7 +320,9 @@ function Game:drawBodies(client)
     if not hidden(client, id) then
       local swing = math.sin(t * (b.running and 16 or 8) + (b.bob or 0)) * (b.running and 1.5 or 0.9)
       Body.draw(b.dx, b.dy, b.dangle, Car.colorFor(id), swing, Features.any("emptyHanded", client, id))
-      drawName(client, id, b.dx, b.dy - 30)
+      View.upright(b.dx, b.dy, function(x, y)
+        drawName(client, id, x, y - 30)
+      end)
     end
   end
   love.graphics.setColor(1, 1, 1)

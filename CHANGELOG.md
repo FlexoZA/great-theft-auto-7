@@ -14,6 +14,11 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 
 ## [Unreleased]
 
+### Changed
+- The city is seen at an angle: the camera leans back 45 degrees, buildings, factories and trees stand up, and a
+  building between you and the camera turns see-through. Every other map is still seen from straight above.
+  Turn it off under Settings > Video > Camera tilt (city), or flip it in game with F7.
+
 ## [0.46.1] - 2026-12-13
 
 Shoeman's building lesson gives everyone their car back.

@@ -369,6 +369,22 @@ couple of small conventions rather than requiring each other:
   draws a cone (police, d-day, the Combine, the Suppressors) skips it when
   `Features.any("hideSightCones")` is true; the Hunters' alone always shows.
   It only changes the picture; who sees whom is up to the host as before.
+- `feature:standing(client, add)`: what stands up when the camera is tilted
+  (tilt-camera). Call `add(box)` once per thing, each frame: `box` is
+  `{ x, y, w, h, height, color, roof, windows?, sortY? }`, world px, `roof()`
+  drawing its top in world coordinates (it is lifted `height` px onto the
+  walls), `windows` asking for rows of windows, `sortY` where it sits for
+  far-to-near order (default its bottom edge). Leave what you hand over out
+  of what you draw on the ground while `View.tilted()`. The city's buildings
+  and trees (city-map) and the factory halls (buildings) answer it.
+- The tilted view (`src/features/tilt-camera/view.lua`): anything that turns
+  the mouse into a world point, or culls against the window's size, asks it
+  instead: `View.toWorld(sx, sy, w, h, camera)`, `View.toScreen(x, y, z, w, h,
+  camera)`, `View.rect(camera, w, h, pad)`, `View.onScreen(camera, x, y,
+  pad)`. Straight down they give the old answers. Text and bars that should
+  face the screen are drawn through `View.upright(x, y, fn)`. Only the maps in
+  `View.maps` tilt (the city, for now); add a map there once what stands up
+  on it answers `standing`.
 - `feature:blocksPoint(x, y)`: return true when a point is inside something
   solid: nobody walks or drives there. Every walker, brain and spawn check
   asks it.

@@ -58,6 +58,7 @@ local Stamina = require("src.features.bosses.stamina")
 local BossBar = require("src.features.bosses.bar")
 local Brain = require("src.features.alien-hunt.bigfoot_brain")
 local Squirrels = require("src.features.events.squirrels")
+local View = require("src.features.tilt-camera.view")
 
 local Bigfoot = {
   key = "bigfoot",
@@ -777,8 +778,7 @@ end
 --- An arrow at the edge of the screen pointing at him while he is off it.
 local function drawPointer(camera, f)
   local w, h = love.graphics.getDimensions()
-  local s = camera.scale or 1
-  local sx, sy = w / 2 + (f.dx - camera.x) * s, h / 2 + (f.dy - camera.y) * s
+  local sx, sy = View.toScreen(f.dx, f.dy, 0, w, h, camera)
   local m = 40
   if sx >= 0 and sx <= w and sy >= 0 and sy <= h then
     return

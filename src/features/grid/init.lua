@@ -1,6 +1,6 @@
 -- Draws the background grid. Also the smallest real example of a feature.
 
-local View = require("src.view")
+local View = require("src.features.tilt-camera.view")
 
 local Grid = {
   name = "grid",
