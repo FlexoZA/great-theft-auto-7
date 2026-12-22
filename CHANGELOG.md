@@ -17,7 +17,8 @@ How to write it (details in "Changelog and versioning" in `docs/features.md`):
 ### Changed
 - The city is seen at an angle: the camera leans back 45 degrees, and buildings, factories, garages, hangouts,
   trees, the hospital, the Jobs building, the shop, the gym, the Colosseum (as far as it is built) and its cranes
-  stand up, and so does every car, truck and bike on the road. A building between you and the camera turns
+  stand up, and so does every car, truck and bike on the road. Plain cars are little 3D cars, with a bonnet,
+  windows, a roof, wheels and lights. A building between you and the camera turns
   see-through. Every other map is still seen from straight above.
   Turn it off under Settings > Video > Camera tilt (city), or flip it in game with F7.
 

@@ -178,6 +178,22 @@ local FORMAT = {
   { "VertexColor", "byte", 4 },
 }
 local carMesh = nil -- one mesh, refilled for every car
+local carMeshSize = 0 -- how many vertices it holds
+
+-- Vertex list `v` drawn through the one car mesh, grown when it is too small.
+local function drawCarMesh(v)
+  if #v == 0 then
+    return
+  end
+  if #v > carMeshSize then
+    carMeshSize = math.max(#v, 600)
+    carMesh = love.graphics.newMesh(FORMAT, carMeshSize, "triangles", "stream")
+  end
+  carMesh:setVertices(v)
+  carMesh:setDrawRange(1, #v)
+  love.graphics.setColor(1, 1, 1)
+  love.graphics.draw(carMesh)
+end
 local TYRES = 4 -- px of dark band along the bottom of a car's sides
 
 --- What car `c` is like standing up: { length, width, height, color }, from
@@ -192,7 +208,114 @@ function View.bodyOf(client, c)
     end
   end
   local Car = require("src.car")
-  return { length = Car.WIDTH, width = Car.HEIGHT, height = View.CAR_HEIGHT, color = Car.paletteColor(c.color) }
+  return {
+    length = Car.WIDTH,
+    width = Car.HEIGHT,
+    height = View.CAR_HEIGHT,
+    color = Car.paletteColor(c.color),
+    shape = "car",
+  }
+end
+
+local Model = require("src.features.tilt-camera.model")
+local LIGHT = { -0.35, -0.45, 0.82 } -- toward the sun: up, a little north-west, as the shadows fall
+local modelCache = {} -- "shape:length:width:height:r:g:b" -> parts, in the car's own px
+
+local function sub(a, b)
+  return a[1] - b[1], a[2] - b[2], a[3] - b[3]
+end
+
+local function centroid(points)
+  local x, y, z = 0, 0, 0
+  for _, p in ipairs(points) do
+    x, y, z = x + p[1], y + p[2], z + p[3]
+  end
+  local n = #points
+  return { x / n, y / n, z / n }
+end
+
+-- The parts of `body`'s shape, each face given its outward normal (the
+-- parts are convex, so outward is away from the part's middle).
+local function partsOf(body)
+  local col = body.color
+  local key = table.concat({ body.shape, body.length, body.width, body.height, col[1], col[2], col[3] }, ":")
+  local parts = modelCache[key]
+  if parts then
+    return parts
+  end
+  parts = Model.parts(Model.shapes[body.shape], body)
+  for _, part in ipairs(parts) do
+    local all = {}
+    for _, f in ipairs(part.faces) do
+      for _, p in ipairs(f.points) do
+        all[#all + 1] = p
+      end
+    end
+    local mid = centroid(all)
+    part.mid = mid
+    for _, f in ipairs(part.faces) do
+      local a, b, c = f.points[1], f.points[2], f.points[3]
+      local ux, uy, uz = sub(b, a)
+      local vx, vy, vz = sub(c, a)
+      local nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+      local fc = centroid(f.points)
+      if nx * (fc[1] - mid[1]) + ny * (fc[2] - mid[2]) + nz * (fc[3] - mid[3]) < 0 then
+        nx, ny, nz = -nx, -ny, -nz
+      end
+      local len = math.sqrt(nx * nx + ny * ny + nz * nz)
+      if len > 0 then
+        f.normal = { nx / len, ny / len, nz / len }
+      end
+      f.centre = fc
+    end
+  end
+  modelCache[key] = parts
+  return parts
+end
+
+-- Car `c` as its 3D model, into vertex list `v`. Faces turned away from
+-- the eye are left out; within a part none overlap (they are convex), and
+-- the parts go wheels (far first), then body, then cabin.
+local function modelVertices(c, body, v)
+  local fx, fy = math.cos(c.dangle), math.sin(c.dangle)
+  local x0, y0 = c.dx, c.dy
+  local cam = current.camera
+  local s = cam.scale or 1
+  local sn, cs, d = params(current.h)
+  local ex, ey, ez = cam.x, cam.y + d * sn / s, d * cs / s -- the eye, in world px
+  local function world(p)
+    return x0 + fx * p[1] - fy * p[2], y0 + fy * p[1] + fx * p[2], p[3]
+  end
+  local parts = {}
+  for i, part in ipairs(partsOf(body)) do
+    local _, wy, wz = world(part.mid)
+    parts[i] = { part = part, depth = part.name == "wheel" and (wy * sn + wz * cs) or (1e9 + i) }
+  end
+  table.sort(parts, function(a, b)
+    return a.depth < b.depth
+  end)
+  for _, entry in ipairs(parts) do
+    for _, f in ipairs(entry.part.faces) do
+      local n = f.normal
+      if n then
+        local wnx, wny = fx * n[1] - fy * n[2], fy * n[1] + fx * n[2]
+        local cx, cy, cz = world(f.centre)
+        if wnx * (ex - cx) + wny * (ey - cy) + n[3] * (ez - cz) > 0 then
+          local k = 0.45 + 0.55 * math.max(0, wnx * LIGHT[1] + wny * LIGHT[2] + n[3] * LIGHT[3])
+          local r, g, b = f.color[1] * k, f.color[2] * k, f.color[3] * k
+          local pts = f.points
+          local ax, ay, az = world(pts[1])
+          for j = 2, #pts - 1 do
+            local bx, by, bz = world(pts[j])
+            local qx, qy, qz = world(pts[j + 1])
+            v[#v + 1] = { ax, ay, az, r, g, b, 1 }
+            v[#v + 1] = { bx, by, bz, r, g, b, 1 }
+            v[#v + 1] = { qx, qy, qz, r, g, b, 1 }
+          end
+        end
+      end
+    end
+  end
 end
 
 --- Car `c` standing up while tilted: a shadow on the road, its sides as a
@@ -220,6 +343,13 @@ function View.drawVehicle(client, c, drawTop)
   love.graphics.polygon("fill", corners[1][1] + 5, corners[1][2] + 5, corners[2][1] + 5, corners[2][2] + 5,
     corners[3][1] + 5, corners[3][2] + 5, corners[4][1] + 5, corners[4][2] + 5)
   -- The four sides, the far ones first so the near ones cover them.
+  if body.shape and Model.shapes[body.shape] and current then
+    local v = {}
+    modelVertices(c, body, v)
+    drawCarMesh(v)
+    View.heights[c.id or c] = H
+    return
+  end
   local sides = {}
   for i = 1, 4 do
     local a, b = corners[i], corners[i % 4 + 1]
@@ -240,12 +370,7 @@ function View.drawVehicle(client, c, drawTop)
       end
     end
   end
-  if not carMesh then
-    carMesh = love.graphics.newMesh(FORMAT, #v, "triangles", "stream")
-  end
-  carMesh:setVertices(v)
-  love.graphics.setColor(1, 1, 1)
-  love.graphics.draw(carMesh)
+  drawCarMesh(v)
   View.heights[c.id or c] = H
   View.lift(H)
   drawTop()

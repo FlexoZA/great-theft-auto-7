@@ -393,7 +393,9 @@ couple of small conventions rather than requiring each other:
   tilted: `{ length, width, height, color }` in world px, or nil to leave it
   to the next feature (vehicles answers for its models, police for patrol
   cars; a plain car is a `View.CAR_HEIGHT` box in its colour). The core draws
-  the sides as a box and lifts the car's usual picture onto them; something
+  the sides as a box and lifts the car's usual picture onto them. A body with
+  `shape` set (a key of `Model.shapes` in `tilt-camera/model.lua`; "car" for a
+  plain car so far) is drawn as that 3D model instead, in its colour; something
   drawn on a car's roof (the patrol cars' livery) lifts itself with
   `View.lift(View.heightOf(c))`.
 - The tilted view (`src/features/tilt-camera/view.lua`): anything that turns
