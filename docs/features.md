@@ -389,6 +389,13 @@ couple of small conventions rather than requiring each other:
   `View.tilted()` and draws only what is on the ground. A service building on
   a plot (garage, gang-hangout) answers `hall(b, kind, r)` for buildings'
   `standing` instead: x, y, w, h, roof colour and its roof's drawing.
+- `feature:vehicleBody(client, c)`: how car `c` stands up when the camera is
+  tilted: `{ length, width, height, color }` in world px, or nil to leave it
+  to the next feature (vehicles answers for its models, police for patrol
+  cars; a plain car is a `View.CAR_HEIGHT` box in its colour). The core draws
+  the sides as a box and lifts the car's usual picture onto them; something
+  drawn on a car's roof (the patrol cars' livery) lifts itself with
+  `View.lift(View.heightOf(c))`.
 - The tilted view (`src/features/tilt-camera/view.lua`): anything that turns
   the mouse into a world point, or culls against the window's size, asks it
   instead: `View.toWorld(sx, sy, w, h, camera)`, `View.toScreen(x, y, z, w, h,

@@ -34,6 +34,8 @@
 --   View.begin(w, h, camera) / View.finish()   game.lua (and night) round the world
 --   View.lift(z)                    what is drawn next stands z px off the ground
 --   View.upright(x, y, fn)          fn(x, y) drawn facing the screen at (x, y)
+--   View.drawVehicle(client, c, fn) car `c` standing up, fn() its picture on top
+--   View.heightOf(c)                how high car `c`'s roof is (0 straight down)
 
 local View = {
   ANGLE = 45, -- degrees from straight down, when tilted
@@ -163,6 +165,96 @@ function View.upright(x, y, fn)
   fn(x, y)
   love.graphics.pop()
   love.graphics.setShader(active)
+end
+
+-- Vehicles ----------------------------------------------------------------
+
+View.CAR_HEIGHT = 14 -- px a plain car's roof stands, tilted
+View.heights = {} -- vehicle id -> how high its roof was drawn this frame (police lights ride on it)
+
+local FORMAT = {
+  { "VertexPosition", "float", 2 },
+  { "VertexHeight", "float", 1 },
+  { "VertexColor", "byte", 4 },
+}
+local carMesh = nil -- one mesh, refilled for every car
+local TYRES = 4 -- px of dark band along the bottom of a car's sides
+
+--- What car `c` is like standing up: { length, width, height, color }, from
+--- the first feature answering `vehicleBody(client, c)` (vehicles, for its
+--- models), else a plain car's box in its palette colour.
+function View.bodyOf(client, c)
+  local Features = require("src.features")
+  for _, f in ipairs(Features.list) do
+    local body = f.vehicleBody and f:vehicleBody(client, c)
+    if body then
+      return body
+    end
+  end
+  local Car = require("src.car")
+  return { length = Car.WIDTH, width = Car.HEIGHT, height = View.CAR_HEIGHT, color = Car.paletteColor(c.color) }
+end
+
+--- Car `c` standing up while tilted: a shadow on the road, its sides as a
+--- box (tyres dark along the bottom), then `drawTop()` (the picture the car
+--- always had, from above) lifted onto them. Straight down it is just
+--- `drawTop()`.
+function View.drawVehicle(client, c, drawTop)
+  if not active then
+    drawTop()
+    return
+  end
+  local body = View.bodyOf(client, c)
+  local L, W, H, col = body.length / 2, body.width / 2, body.height, body.color
+  local fx, fy = math.cos(c.dangle), math.sin(c.dangle)
+  local sx, sy = -fy, fx
+  local x, y = c.dx, c.dy
+  local corners = {
+    { x + fx * L - sx * W, y + fy * L - sy * W },
+    { x + fx * L + sx * W, y + fy * L + sy * W },
+    { x - fx * L + sx * W, y - fy * L + sy * W },
+    { x - fx * L - sx * W, y - fy * L - sy * W },
+  }
+  -- The shadow, down and to the right like every other.
+  love.graphics.setColor(0, 0, 0, 0.3)
+  love.graphics.polygon("fill", corners[1][1] + 5, corners[1][2] + 5, corners[2][1] + 5, corners[2][2] + 5,
+    corners[3][1] + 5, corners[3][2] + 5, corners[4][1] + 5, corners[4][2] + 5)
+  -- The four sides, the far ones first so the near ones cover them.
+  local sides = {}
+  for i = 1, 4 do
+    local a, b = corners[i], corners[i % 4 + 1]
+    local nx, ny = (b[2] - a[2]), (a[1] - b[1]) -- outward, for these corners' winding
+    local len = math.sqrt(nx * nx + ny * ny)
+    sides[i] = { a = a, b = b, mid = (a[2] + b[2]) / 2, light = 0.55 + 0.3 * (-(nx + ny) / (len * 1.414)) }
+  end
+  table.sort(sides, function(p, q)
+    return p.mid < q.mid
+  end)
+  local v = {}
+  for _, side in ipairs(sides) do
+    local a, b, k = side.a, side.b, side.light
+    for _, band in ipairs({ { 0, TYRES, 0.12, 0.12, 0.13 }, { TYRES, H, col[1] * k, col[2] * k, col[3] * k } }) do
+      for _, p in ipairs({ { a, band[1] }, { b, band[1] }, { b, band[2] }, { a, band[1] }, { b, band[2] },
+        { a, band[2] } }) do
+        v[#v + 1] = { p[1][1], p[1][2], p[2], band[3], band[4], band[5], 1 }
+      end
+    end
+  end
+  if not carMesh then
+    carMesh = love.graphics.newMesh(FORMAT, #v, "triangles", "stream")
+  end
+  carMesh:setVertices(v)
+  love.graphics.setColor(1, 1, 1)
+  love.graphics.draw(carMesh)
+  View.heights[c.id or c] = H
+  View.lift(H)
+  drawTop()
+  View.lift(0)
+end
+
+--- How high car `c`'s roof stands right now: 0 straight down.
+function View.heightOf(c)
+  return active and (View.heights[c.id or c] or View.CAR_HEIGHT) or 0
 end
 
 --- The ground point under screen point (sx, sy) of a w x h view.

@@ -171,6 +171,7 @@ local function drawLivery(c, chasing)
     love.graphics.circle("fill", c.dx + ox, c.dy + oy, 60)
   end
 
+  View.lift(View.heightOf(c)) -- on the roof, when the camera is tilted
   love.graphics.push()
   love.graphics.translate(c.dx, c.dy)
   love.graphics.rotate(c.dangle)
@@ -205,7 +206,19 @@ local function drawLivery(c, chasing)
     end
   end
   love.graphics.pop()
+  View.lift(0)
   love.graphics.setColor(1, 1, 1)
+end
+
+local LIVERY = { 0.92, 0.92, 0.94 }
+
+--- A patrol car's sides are white like its livery, for a tilted camera
+--- standing it up (tilt-camera's `vehicleBody`).
+function Police:vehicleBody(_client, c)
+  if c.driver and self.units[c.driver] then
+    return { length = Car.WIDTH, width = Car.HEIGHT, height = View.CAR_HEIGHT, color = LIVERY }
+  end
+  return nil
 end
 
 --- Officers go under the cars, like the crowd: they are on the road, not

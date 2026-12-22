@@ -297,11 +297,20 @@ end
 --- whose driver is hidden is left out altogether.
 function Game:drawVehicles(client)
   love.graphics.setFont(UI.fonts.small)
+  local list = {}
   for _, c in pairs(client.vehicles) do
+    list[#list + 1] = c
+  end
+  table.sort(list, function(a, b) -- far to near, for a tilted camera
+    return a.dy < b.dy
+  end)
+  for _, c in ipairs(list) do
     if not hidden(client, c.driver) then
-      if not Features.any("drawVehicle", client, c) then
-        Car.draw(c.dx, c.dy, c.dangle, Car.paletteColor(c.color))
-      end
+      View.drawVehicle(client, c, function()
+        if not Features.any("drawVehicle", client, c) then
+          Car.draw(c.dx, c.dy, c.dangle, Car.paletteColor(c.color))
+        end
+      end)
       if c.driver then
         View.upright(c.dx, c.dy, function(x, y)
           drawName(client, c.driver, x, y - Car.HEIGHT - 18)

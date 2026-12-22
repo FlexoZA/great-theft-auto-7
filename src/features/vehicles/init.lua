@@ -90,6 +90,65 @@ function Vehicles:drawVehicle(_client, c)
   return true
 end
 
+--- How tall a model stands for a tilted camera (tilt-camera): its own
+--- `height`, else by its length, a motorbike low and a bus high.
+local function heightOf(model)
+  if model.height then
+    return model.height
+  end
+  local l = model.length
+  return l < 36 and 10 or l <= 50 and 16 or l <= 60 and 20 or 28
+end
+
+--- The colour of a model's paint: the average of its picture's pixels,
+--- worked out once (grey where the picture can't be read back).
+local function paintOf(model)
+  if model.paint then
+    return model.paint
+  end
+  local paint = { 0.5, 0.5, 0.52 }
+  local ok, data = pcall(function()
+    return Catalog.image(model):newImageData()
+  end)
+  if ok and data then
+    local r, g, b, n = 0, 0, 0, 0
+    local w, h = data:getDimensions()
+    for py = 0, h - 1, 4 do
+      for px = 0, w - 1, 4 do
+        local pr, pg, pb, pa = data:getPixel(px, py)
+        if pa > 0.5 then
+          r, g, b, n = r + pr / pa, g + pg / pa, b + pb / pa, n + 1 -- the picture is premultiplied
+        end
+      end
+    end
+    if n > 0 then
+      paint = { r / n, g / n, b / n }
+    end
+  end
+  model.paint = paint
+  return paint
+end
+
+--- A model car's size and paint for a tilted camera standing it up
+--- (tilt-camera's `vehicleBody`): nil for a plain box.
+function Vehicles:vehicleBody(_client, c)
+  local model = Catalog.byKey[self.models[c.id] or ""]
+  if not model then
+    return nil
+  end
+  local img = Catalog.image(model)
+  local long, short = img:getWidth(), img:getHeight()
+  if model.facing == "up" or model.facing == "down" then
+    long, short = short, long
+  end
+  return {
+    length = model.length,
+    width = model.length * short / long,
+    height = heightOf(model),
+    color = paintOf(model),
+  }
+end
+
 local CARD_TITLE, CARD_ROW = 22, 18
 
 --- How tall the picture on a card `w` px wide is, and how long the car in it.
