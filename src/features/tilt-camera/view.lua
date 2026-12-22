@@ -238,7 +238,7 @@ end
 -- parts are convex, so outward is away from the part's middle).
 local function partsOf(body)
   local col = body.color
-  local key = table.concat({ body.shape, body.length, body.width, body.height, col[1], col[2], col[3] }, ":")
+  local key = table.concat({ body.shape, body.length, body.width, body.height or "-", col[1], col[2], col[3] }, ":")
   local parts = modelCache[key]
   if parts then
     return parts
@@ -275,7 +275,7 @@ end
 
 -- Car `c` as its 3D model, into vertex list `v`. Faces turned away from
 -- the eye are left out; within a part none overlap (they are convex), and
--- the parts go wheels (far first), then body, then cabin.
+-- the parts go wheels first, then the rest, each lot far to near.
 local function modelVertices(c, body, v)
   local fx, fy = math.cos(c.dangle), math.sin(c.dangle)
   local x0, y0 = c.dx, c.dy
@@ -289,7 +289,8 @@ local function modelVertices(c, body, v)
   local parts = {}
   for i, part in ipairs(partsOf(body)) do
     local _, wy, wz = world(part.mid)
-    parts[i] = { part = part, depth = part.name == "wheel" and (wy * sn + wz * cs) or (1e9 + i) }
+    -- Wheels go first (they tuck under the body), then the rest far to near.
+    parts[i] = { part = part, depth = (wy * sn + wz * cs) + (part.wheel and 0 or 1e6) }
   end
   table.sort(parts, function(a, b)
     return a.depth < b.depth
@@ -328,7 +329,9 @@ function View.drawVehicle(client, c, drawTop)
     return
   end
   local body = View.bodyOf(client, c)
-  local L, W, H, col = body.length / 2, body.width / 2, body.height, body.color
+  local shape = body.shape and Model.shapes[body.shape]
+  local L, W, col = body.length / 2, body.width / 2, body.color
+  local H = body.height or (shape and Model.height(shape)) or View.CAR_HEIGHT
   local fx, fy = math.cos(c.dangle), math.sin(c.dangle)
   local sx, sy = -fy, fx
   local x, y = c.dx, c.dy
@@ -338,18 +341,19 @@ function View.drawVehicle(client, c, drawTop)
     { x - fx * L + sx * W, y - fy * L + sy * W },
     { x - fx * L - sx * W, y - fy * L - sy * W },
   }
-  -- The shadow, down and to the right like every other.
+  -- The shadow, down and to the right like every other, longer the taller it is.
+  local o = math.min(12, 2 + H * 0.25)
   love.graphics.setColor(0, 0, 0, 0.3)
-  love.graphics.polygon("fill", corners[1][1] + 5, corners[1][2] + 5, corners[2][1] + 5, corners[2][2] + 5,
-    corners[3][1] + 5, corners[3][2] + 5, corners[4][1] + 5, corners[4][2] + 5)
-  -- The four sides, the far ones first so the near ones cover them.
-  if body.shape and Model.shapes[body.shape] and current then
+  love.graphics.polygon("fill", corners[1][1] + o, corners[1][2] + o, corners[2][1] + o, corners[2][2] + o,
+    corners[3][1] + o, corners[3][2] + o, corners[4][1] + o, corners[4][2] + o)
+  View.heights[c.id or c] = H
+  if shape and current then
     local v = {}
     modelVertices(c, body, v)
     drawCarMesh(v)
-    View.heights[c.id or c] = H
     return
   end
+  -- The four sides, the far ones first so the near ones cover them.
   local sides = {}
   for i = 1, 4 do
     local a, b = corners[i], corners[i % 4 + 1]
@@ -371,7 +375,6 @@ function View.drawVehicle(client, c, drawTop)
     end
   end
   drawCarMesh(v)
-  View.heights[c.id or c] = H
   View.lift(H)
   drawTop()
   View.lift(0)

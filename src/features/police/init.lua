@@ -175,13 +175,18 @@ local function drawLivery(c, chasing)
   love.graphics.push()
   love.graphics.translate(c.dx, c.dy)
   love.graphics.rotate(c.dangle)
-  love.graphics.setColor(0.92, 0.92, 0.94)
-  love.graphics.rectangle("fill", -Car.WIDTH / 2, -Car.HEIGHT / 2, Car.WIDTH, Car.HEIGHT, 4)
-  love.graphics.setColor(0.10, 0.10, 0.14)
-  love.graphics.rectangle("fill", -8, -Car.HEIGHT / 2, 14, Car.HEIGHT) -- doors
-  love.graphics.rectangle("fill", -Car.WIDTH / 2 + 2, -Car.HEIGHT / 2 + 4, 6, Car.HEIGHT - 8) -- boot stripe
-  love.graphics.setColor(0.6, 0.8, 1)
-  love.graphics.rectangle("fill", 6, -Car.HEIGHT / 2 + 3, 10, Car.HEIGHT - 6) -- windscreen
+  if View.tilted() then
+    -- The car is a white 3D model; only the siren bar goes on, over its roof.
+    love.graphics.translate(-4, 0)
+  else
+    love.graphics.setColor(0.92, 0.92, 0.94)
+    love.graphics.rectangle("fill", -Car.WIDTH / 2, -Car.HEIGHT / 2, Car.WIDTH, Car.HEIGHT, 4)
+    love.graphics.setColor(0.10, 0.10, 0.14)
+    love.graphics.rectangle("fill", -8, -Car.HEIGHT / 2, 14, Car.HEIGHT) -- doors
+    love.graphics.rectangle("fill", -Car.WIDTH / 2 + 2, -Car.HEIGHT / 2 + 4, 6, Car.HEIGHT - 8) -- boot stripe
+    love.graphics.setColor(0.6, 0.8, 1)
+    love.graphics.rectangle("fill", 6, -Car.HEIGHT / 2 + 3, 10, Car.HEIGHT - 6) -- windscreen
+  end
 
   -- Siren bar on the roof, spanning the car's width.
   love.graphics.setColor(0.08, 0.08, 0.12)
@@ -216,7 +221,7 @@ local LIVERY = { 0.92, 0.92, 0.94 }
 --- standing it up (tilt-camera's `vehicleBody`).
 function Police:vehicleBody(_client, c)
   if c.driver and self.units[c.driver] then
-    return { length = Car.WIDTH, width = Car.HEIGHT, height = View.CAR_HEIGHT, color = LIVERY }
+    return { length = Car.WIDTH, width = Car.HEIGHT, height = View.CAR_HEIGHT, color = LIVERY, shape = "car" }
   end
   return nil
 end

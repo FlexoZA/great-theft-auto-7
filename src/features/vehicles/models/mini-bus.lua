@@ -10,4 +10,5 @@ return {
   turning = 2.1,
   length = 56,
   time = 55,
+  shape = "minibus",
 }

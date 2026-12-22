@@ -12,4 +12,5 @@ return {
   length = 68,
   time = 75,
   inputs = { iron = 9, minerals = 3, copper = 4, oil = 4, plastic = 3 },
+  shape = "semi",
 }

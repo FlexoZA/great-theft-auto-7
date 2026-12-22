@@ -12,4 +12,5 @@ return {
   length = 30,
   time = 30,
   inputs = { iron = 2, copper = 1, oil = 1, plastic = 1 },
+  shape = "bike",
 }

@@ -26,6 +26,9 @@
 --     boost = { speed = 2, accel = 1.5, seconds = 3, refill = 5 }, -- Shift while driving: up to `speed`
 --                           -- times the top speed, `accel` times the acceleration, off a meter that
 --                           -- lasts `seconds` and fills from empty in `refill` (boost.lua)
+--     shape = "car",        -- its 3D look when the camera is tilted (Model.shapes in tilt-camera/model.lua);
+--                           -- without one it stands up as a box with its picture on top
+--     paint = { 1, 0, 0 },  -- its colour in 3D (default: from the file's colour, else the picture's)
 --     gun = "ak47",         -- a gun bolted on (a key in weapons/guns.lua): whoever drives it fires
 --                           -- that, its rounds endless but still reloaded; without one a car is unarmed
 --   }

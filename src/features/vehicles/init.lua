@@ -129,8 +129,21 @@ local function paintOf(model)
   return paint
 end
 
---- A model car's size and paint for a tilted camera standing it up
---- (tilt-camera's `vehicleBody`): nil for a plain box.
+-- The paint of each colour a model's file is named for ("sedan-red").
+local PAINTS = {
+  red = { 0.86, 0.22, 0.19 },
+  blue = { 0.16, 0.5, 0.9 },
+  orange = { 0.96, 0.58, 0.1 },
+  bluegrey = { 0.38, 0.47, 0.52 },
+  yellow = { 0.98, 0.78, 0.12 },
+  black = { 0.15, 0.16, 0.18 },
+  green = { 0.25, 0.62, 0.3 },
+  rust = { 0.6, 0.33, 0.18 },
+  white = { 0.92, 0.92, 0.9 },
+}
+
+--- A model car's size, shape and paint for a tilted camera standing it up
+--- (tilt-camera's `vehicleBody`): nil for a plain car.
 function Vehicles:vehicleBody(_client, c)
   local model = Catalog.byKey[self.models[c.id] or ""]
   if not model then
@@ -141,11 +154,13 @@ function Vehicles:vehicleBody(_client, c)
   if model.facing == "up" or model.facing == "down" then
     long, short = short, long
   end
+  local colour = model.key:match("%-([^-]+)$")
   return {
     length = model.length,
     width = model.length * short / long,
-    height = heightOf(model),
-    color = paintOf(model),
+    height = not model.shape and heightOf(model) or nil, -- a shape stands as tall as it was made
+    color = model.paint or PAINTS[colour] or paintOf(model),
+    shape = model.shape,
   }
 end
 

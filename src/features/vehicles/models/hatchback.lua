@@ -10,4 +10,5 @@ return {
   engine = "compact",
   turning = 2.9,
   length = 44,
+  shape = "hatchback",
 }
