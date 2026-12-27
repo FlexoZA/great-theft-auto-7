@@ -3,7 +3,7 @@ BUILD   := build
 LOVE    ?= love
 SOURCES := main.lua conf.lua CHANGELOG.md src lib assets
 
-.PHONY: run check audit wiki wiki-portraits wiki-music fmt build clean
+.PHONY: run check audit wiki wiki-portraits wiki-music fmt build windows clean
 
 run:            ## Run the game
 	$(LOVE) .
@@ -35,6 +35,24 @@ build: clean    ## Package a .love archive into build/
 	mkdir -p $(BUILD)
 	zip -9 -r $(BUILD)/$(NAME).love $(SOURCES) -x '*.gitkeep' -x '*/README.md'
 	@echo "Built $(BUILD)/$(NAME).love"
+
+# Windows: love.exe with the game glued on, plus LÖVE's DLLs, zipped. Unzip on Windows and double-click
+# great-theft-auto-7.exe; nothing else to install. The LÖVE runtime is downloaded once into build/.
+LOVE_WIN     := love-11.5-win64
+LOVE_WIN_URL := https://github.com/love2d/love/releases/download/11.5/$(LOVE_WIN).zip
+WIN_DIR      := $(BUILD)/windows/$(NAME)
+
+windows:        ## Package a Windows build: build/$(NAME)-windows.zip (unzip, run $(NAME).exe)
+	mkdir -p $(BUILD)/windows
+	rm -f $(BUILD)/$(NAME).love $(BUILD)/$(NAME)-windows.zip && rm -rf $(WIN_DIR)
+	zip -q -9 -r $(BUILD)/$(NAME).love $(SOURCES) -x '*.gitkeep' -x '*/README.md'
+	test -f $(BUILD)/$(LOVE_WIN).zip || curl -fsSL -o $(BUILD)/$(LOVE_WIN).zip $(LOVE_WIN_URL)
+	rm -rf $(BUILD)/windows/$(LOVE_WIN) && unzip -q -o $(BUILD)/$(LOVE_WIN).zip -d $(BUILD)/windows
+	mkdir -p $(WIN_DIR)
+	cat $(BUILD)/windows/$(LOVE_WIN)/love.exe $(BUILD)/$(NAME).love > $(WIN_DIR)/$(NAME).exe
+	cp $(BUILD)/windows/$(LOVE_WIN)/*.dll $(BUILD)/windows/$(LOVE_WIN)/license.txt $(WIN_DIR)/
+	cd $(BUILD)/windows && zip -q -9 -r ../$(NAME)-windows.zip $(NAME)
+	@echo "Built $(BUILD)/$(NAME)-windows.zip"
 
 clean:
 	rm -rf $(BUILD)

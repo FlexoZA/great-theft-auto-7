@@ -131,7 +131,12 @@ make check      # luacheck
 make audit      # rate this branch out of 10 against staging (docs/audit.md)
 make fmt        # stylua
 make build      # produces build/great-theft-auto-7.love
+make windows    # produces build/great-theft-auto-7-windows.zip
 ```
+
+`make windows` glues the game onto LÖVE 11.5's Windows `love.exe` (downloaded once into `build/`) and zips it with
+LÖVE's DLLs. On Windows, unzip it anywhere and double-click `great-theft-auto-7.exe`; nothing else needs installing.
+Keep the DLLs next to the exe. Windows SmartScreen may warn about an unsigned app: "More info", then "Run anyway".
 
 ## Git workflow
 
